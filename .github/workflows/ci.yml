@@ -1,0 +1,79 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  linux-native-c-and-sdks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install clang
+        run: sudo apt-get update && sudo apt-get install -y clang
+
+      - name: Verify POSIX shell scripts (LF line endings & sh -n)
+        run: |
+          for f in scripts/*.sh; do
+            if grep -qU $'\r' "$f"; then
+              echo "CRLF detected in $f" >&2
+              exit 1
+            fi
+            sh -n "$f"
+          done
+
+      - name: Verify ArkTS SDK copy matches app-harmony
+        run: cmp -s sdk/arkts/OhosBridgeClient.ets app-harmony/entry/src/main/ets/sdk/OhosBridgeClient.ets
+
+      - name: Verify inline JS syntax in Web UI & Studio HTML
+        run: |
+          python3 - <<'PY'
+          import re, subprocess, sys
+          check = "const vm=require('vm');let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{new vm.Script(s);})"
+          for rel in ('webui/index.html', 'desktop/studio.html'):
+              txt = open(rel, encoding='utf-8').read()
+              m = re.search(r'<script>(.*)</script>', txt, re.S)
+              assert m, f'missing script block in {rel}'
+              r = subprocess.run(['node', '-e', check], input=m.group(1), text=True, capture_output=True)
+              if r.returncode != 0:
+                  print(rel, r.stderr, file=sys.stderr)
+                  sys.exit(1)
+          print('JS syntax OK')
+          PY
+
+      - name: Run Python & Node SDK integration tests
+        run: python3 tests/test_sdk_integration.py
+
+      - name: Run native C backend E2E tests
+        run: python3 tests/test_native_c_e2e.py
+
+  windows-studio-and-36-tests:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Build Windows Studio (OhosAiKitStudio.exe)
+        shell: pwsh
+        run: ./desktop/build-desktop.ps1
+
+      - name: Run 36 Python + Node + Windows Studio tests
+        run: python tests/test_sdk_integration.py

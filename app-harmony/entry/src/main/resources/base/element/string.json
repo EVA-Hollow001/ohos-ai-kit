@@ -1,0 +1,7 @@
+{
+  "string": [
+    { "name": "module_desc", "value": "ohos-ai-kit HarmonyOS 7 companion toolbox" },
+    { "name": "EntryAbility_desc", "value": "OHOS AI Kit main entry" },
+    { "name": "EntryAbility_label", "value": "OHOS AI Kit" }
+  ]
+}

@@ -1,0 +1,1210 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>ohos-ai-kit Studio</title>
+<style>
+  /* Unified Inset Shell — Light (Titanium Silver Shell + Single Crisp Sheet) */
+  :root,
+  [data-theme="light"] {
+    --shell: #F1F1F3;
+    --sheet: #FFFFFF;
+    --sheet-shadow: 0 0 0 1px rgba(0,0,0,0.065), 0 1px 3px rgba(0,0,0,0.03);
+    --term: #F8F8FA;
+    --hair: rgba(0,0,0,0.055);
+    --hair-mid: rgba(0,0,0,0.085);
+    --ink: #17171A;
+    --ink-2: #52525B;
+    --muted: #8A8A93;
+    --muted-2: #B0B0B8;
+    --nav-on: rgba(0,0,0,0.06);
+    --row-sel: #F4F4F6;
+    --ctrl-sunken: rgba(0,0,0,0.04);
+    --ctrl-bg: #FFFFFF;
+    --ctrl-line: rgba(0,0,0,0.10);
+    --pri-bg: #18181B;
+    --pri-hover: #2A2A2F;
+    --pri-ink: #FFFFFF;
+    --ok-dot: #1F9453;
+    --ok-txt: #1D8249;
+    --warn: #B45309;
+    --bad: #DC2626;
+    --bad-soft: #FEF2F2;
+    --rx: #2563EB;
+    --rx-soft: #EFF6FF;
+    --ln: #B4B4BC;
+    --lvl: #6E6E78;
+    --bar: rgba(0,0,0,0.14);
+    --bar-last: #18181B;
+    --well: #F3F3F5;
+    --sb-thumb: rgba(0,0,0,0.14);
+    --sb-thumb-hover: rgba(0,0,0,0.28);
+    --mono: "Cascadia Mono","SF Mono","JetBrains Mono",Consolas,ui-monospace,monospace;
+    --sans: "Segoe UI Variable Text","Segoe UI","PingFang SC","Noto Sans SC","HarmonyOS Sans SC","Microsoft YaHei UI",system-ui,sans-serif;
+  }
+
+  /* Unified Inset Shell — Dark (Obsidian Shell + Deep Charcoal Sheet) */
+  [data-theme="dark"] {
+    --shell: #0F0F11;
+    --sheet: #161619;
+    --sheet-shadow: 0 0 0 1px rgba(255,255,255,0.075), inset 0 1px 0 rgba(255,255,255,0.04);
+    --term: #111114;
+    --hair: rgba(255,255,255,0.052);
+    --hair-mid: rgba(255,255,255,0.075);
+    --ink: #F2F2F4;
+    --ink-2: #9E9EA7;
+    --muted: #6C6C75;
+    --muted-2: #4A4A52;
+    --nav-on: rgba(255,255,255,0.075);
+    --row-sel: rgba(255,255,255,0.055);
+    --ctrl-sunken: rgba(255,255,255,0.05);
+    --ctrl-bg: rgba(255,255,255,0.05);
+    --ctrl-line: rgba(255,255,255,0.11);
+    --pri-bg: #F2F2F4;
+    --pri-hover: #E0E0E5;
+    --pri-ink: #111113;
+    --ok-dot: #34B76B;
+    --ok-txt: #52C482;
+    --warn: #F59E0B;
+    --bad: #F87171;
+    --bad-soft: rgba(248,113,113,0.12);
+    --rx: #60A5FA;
+    --rx-soft: rgba(96,165,250,0.12);
+    --ln: #4B4B54;
+    --lvl: #7E7E89;
+    --bar: rgba(255,255,255,0.16);
+    --bar-last: #F2F2F4;
+    --well: rgba(255,255,255,0.06);
+    --sb-thumb: rgba(255,255,255,0.14);
+    --sb-thumb-hover: rgba(255,255,255,0.28);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; scrollbar-width: thin; scrollbar-color: var(--sb-thumb) transparent; }
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--sb-thumb); border-radius: 99px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--sb-thumb-hover); }
+
+  html, body {
+    height: 100%; background: var(--shell); color: var(--ink);
+    font-family: var(--sans); font-size: 13px; line-height: 1.45;
+    -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+    font-variant-numeric: tabular-nums;
+  }
+  .mono { font-family: var(--mono); }
+
+  .shell { width: 100%; height: 100vh; display: flex; flex-direction: column; background: var(--shell); overflow: hidden; }
+
+  /* Integrated 44px shell topbar */
+  .topbar { height: 44px; flex-shrink: 0; display: flex; align-items: center; padding: 0 12px 0 16px; }
+  .tb-brand { width: 184px; flex-shrink: 0; display: flex; align-items: center; gap: 9px; }
+  .bico { width: 21px; height: 21px; border-radius: 5px; overflow: hidden; display: flex; flex-shrink: 0; }
+  .bname { font-size: 13.5px; font-weight: 600; letter-spacing: -0.015em; color: var(--ink); }
+
+  .tb-main { flex: 1; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; padding-left: 2px; min-width: 0; }
+  .crumb { font-size: 12.5px; color: var(--muted); display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .crumb .cur { color: var(--ink); font-weight: 500; font-family: var(--mono); font-size: 12px; }
+  .crumb .sl { color: var(--muted-2); }
+
+  .cmdbar {
+    height: 26px; width: 268px; border-radius: 6px; border: none;
+    background: var(--ctrl-sunken); display: flex; align-items: center; justify-content: space-between;
+    padding: 0 6px 0 9px; font-family: var(--sans); font-size: 12px; color: var(--muted);
+    cursor: pointer; transition: color 0.12s;
+  }
+  .cmdbar:hover { color: var(--ink-2); }
+  .cmdbar-l { display: inline-flex; align-items: center; gap: 7px; }
+  .cmdbar svg { width: 12px; height: 12px; opacity: 0.72; }
+  .kbd {
+    font-family: var(--mono); font-size: 10px; color: var(--muted);
+    background: var(--ctrl-bg); border: 1px solid var(--hair-mid); border-radius: 3.5px;
+    padding: 0 4.5px; line-height: 1.5;
+  }
+
+  .tb-r { display: flex; align-items: center; justify-content: flex-end; gap: 4px; }
+  .ibtn {
+    width: 26px; height: 26px; border-radius: 6px; border: none; background: transparent;
+    color: var(--ink-2); display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+  }
+  .ibtn:hover { background: var(--nav-on); color: var(--ink); }
+  .ibtn svg { width: 14px; height: 14px; }
+
+  /* Middle shell row */
+  .middle { flex: 1; min-height: 0; display: flex; }
+
+  .sidebar { width: 200px; flex-shrink: 0; padding: 10px 10px 6px 12px; display: flex; flex-direction: column; }
+  .ngrp { margin-bottom: 18px; }
+  .nhd { font-size: 11px; font-weight: 500; color: var(--muted); padding: 0 9px 6px; letter-spacing: 0.02em; user-select: none; }
+  .nit {
+    display: flex; align-items: center; justify-content: space-between; width: 100%;
+    height: 30px; padding: 0 9px; border-radius: 6px; border: none; background: transparent;
+    font-family: var(--sans); font-size: 12.8px; color: var(--ink-2); margin-bottom: 1px;
+    cursor: pointer; text-align: left; transition: background 0.1s, color 0.1s;
+  }
+  .nit:hover { background: var(--ctrl-sunken); color: var(--ink); }
+  .nit-l { display: inline-flex; align-items: center; gap: 9px; }
+  .nit svg { width: 14px; height: 14px; opacity: 0.72; flex-shrink: 0; }
+  .nit.active { background: var(--nav-on); color: var(--ink); font-weight: 500; }
+  .nit.active svg { opacity: 1; }
+  .ncnt { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+
+  .sfoot { margin-top: auto; padding: 0 9px 4px; display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: var(--muted); }
+  .sfoot-r { display: flex; align-items: center; justify-content: space-between; }
+  .sfoot-l { display: inline-flex; align-items: center; gap: 7px; color: var(--ink-2); }
+  .sfoot-v { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+
+  .dot { width: 6px; height: 6px; border-radius: 50%; display: inline-block; flex-shrink: 0; background: var(--muted-2); }
+  .dot.ok { background: var(--ok-dot); }
+  .dot.bad { background: var(--bad); }
+
+  /* Single inset sheet */
+  .sheet {
+    flex: 1; min-width: 0; margin: 0 10px 0 0;
+    background: var(--sheet); border-radius: 10px;
+    box-shadow: var(--sheet-shadow);
+    display: flex; overflow: hidden;
+  }
+  .view { display: none; flex: 1; min-width: 0; min-height: 0; }
+  .view.active { display: flex; }
+  .main-col { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+
+  .subhead {
+    height: 44px; flex-shrink: 0; padding: 0 20px;
+    border-bottom: 1px solid var(--hair);
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .sdk-inline {
+    display: inline-flex; align-items: center; gap: 8px; min-width: 0;
+    font-size: 12px; color: var(--muted); overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  }
+  .sdk-inline svg { width: 13px; height: 13px; flex-shrink: 0; }
+  .sdk-inline strong { font-family: var(--mono); font-size: 11.8px; color: var(--ink); font-weight: 500; overflow: hidden; text-overflow: ellipsis; }
+  .sdk-link {
+    border: none; background: transparent; padding: 0; margin-left: 6px;
+    color: var(--ink-2); font-family: var(--sans); font-size: 12px; cursor: pointer;
+    border-bottom: 1px dashed var(--muted-2); line-height: 1.25; flex-shrink: 0;
+  }
+  .sdk-link:hover { color: var(--ink); border-bottom-color: var(--ink); }
+
+  .head-title { font-size: 13.5px; font-weight: 600; color: var(--ink); }
+  .head-sub { font-size: 12px; color: var(--muted); margin-left: 8px; }
+  .head-acts { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+  .btn-pri {
+    height: 26px; padding: 0 11px; border-radius: 6px; border: none;
+    background: var(--pri-bg); color: var(--pri-ink); font-family: var(--sans);
+    font-size: 12px; font-weight: 500; display: inline-flex; align-items: center;
+    cursor: pointer; white-space: nowrap; transition: background 0.1s;
+  }
+  .btn-pri:hover:not(:disabled) { background: var(--pri-hover); }
+  .btn-pri:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-quiet {
+    height: 26px; padding: 0 9px; border-radius: 6px; border: none; background: transparent;
+    color: var(--ink-2); font-family: var(--sans); font-size: 12px; font-weight: 500;
+    display: inline-flex; align-items: center; cursor: pointer; white-space: nowrap;
+  }
+  .btn-quiet:hover:not(:disabled) { background: var(--ctrl-sunken); color: var(--ink); }
+  .btn-quiet:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-line {
+    height: 27px; padding: 0 11px; border-radius: 6px; border: 1px solid var(--ctrl-line);
+    background: var(--ctrl-bg); color: var(--ink); font-family: var(--sans);
+    font-size: 12px; font-weight: 500; display: inline-flex; align-items: center; justify-content: center;
+    cursor: pointer; white-space: nowrap; transition: background 0.1s;
+  }
+  .btn-line:hover:not(:disabled) { background: var(--row-sel); }
+  .btn-line:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-danger-q {
+    height: 25px; padding: 0 8px; border-radius: 5px; border: none; background: transparent;
+    color: var(--bad); font-size: 12px; cursor: pointer;
+  }
+  .btn-danger-q:hover { background: var(--bad-soft); }
+
+  /* Breathable 42px artifact list */
+  .list-pane { flex: 0 0 258px; padding: 4px 10px 2px; display: flex; flex-direction: column; overflow-y: auto; }
+  .litem {
+    height: 42px; flex-shrink: 0; padding: 0 12px; border-radius: 7px; border: none; background: transparent;
+    width: 100%; text-align: left; font-family: var(--sans);
+    display: grid; grid-template-columns: 192px 1fr 74px 118px 72px;
+    align-items: center; gap: 10px; border-bottom: 1px solid var(--hair);
+    cursor: pointer; transition: background 0.08s;
+  }
+  .litem:last-child { border-bottom: none; }
+  .litem:hover:not(.sel) { background: var(--term); }
+  .litem.sel { background: var(--row-sel); border-bottom-color: transparent; }
+  .lname {
+    font-family: var(--mono); font-size: 12.5px; font-weight: 500; color: var(--ink);
+    display: inline-flex; align-items: center; gap: 9px; white-space: nowrap; overflow: hidden;
+  }
+  .lname svg { width: 13.5px; height: 13.5px; color: var(--muted); flex-shrink: 0; }
+  .litem.sel .lname svg { color: var(--ink); }
+  .ldesc { font-size: 12.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .lsize { text-align: right; font-family: var(--mono); font-size: 11.8px; color: var(--muted); }
+  .lmode { text-align: right; font-family: var(--mono); font-size: 11.8px; color: var(--ink-2); white-space: nowrap; }
+  .lstat { display: inline-flex; align-items: center; justify-content: flex-end; gap: 6px; font-size: 12px; color: var(--ink-2); white-space: nowrap; }
+  .litem.sel .lstat { color: var(--ink); font-weight: 500; }
+
+  /* Docked build console */
+  .term-pane {
+    flex: 1; min-height: 0; background: var(--term);
+    border-top: 1px solid var(--hair-mid);
+    display: flex; flex-direction: column;
+  }
+  .tbar { height: 36px; flex-shrink: 0; padding: 0 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .ttabs { display: flex; align-items: center; gap: 16px; }
+  .ttab { border: none; background: transparent; cursor: pointer; padding: 0; font-family: var(--mono); font-size: 11.8px; color: var(--muted); }
+  .ttab.txt { font-family: var(--sans); font-size: 12px; }
+  .ttab:hover { color: var(--ink-2); }
+  .ttab.on { color: var(--ink); font-weight: 500; }
+  .tacts { display: flex; align-items: center; gap: 14px; font-size: 11.8px; color: var(--muted); }
+  .tact { border: none; background: transparent; font-family: var(--sans); font-size: 11.8px; color: var(--muted); cursor: pointer; padding: 0; }
+  .tact:hover { color: var(--ink); }
+
+  .log-wrap { flex: 1; min-height: 0; overflow: auto; padding: 2px 18px 8px; }
+  .lrow {
+    display: grid; grid-template-columns: 28px 1fr; align-items: baseline;
+    font-family: var(--mono); font-size: 11.8px; line-height: 1.72;
+  }
+  .ln { color: var(--ln); font-size: 11px; user-select: none; }
+  .ltxt { color: var(--ink); white-space: pre-wrap; word-break: break-word; }
+  .lv { color: var(--lvl); }
+  .lv-ok { color: var(--ok-txt); font-weight: 500; }
+  .lv-err { color: var(--bad); font-weight: 500; }
+
+  .prompt {
+    height: 38px; flex-shrink: 0; padding: 0 20px; border-top: 1px solid var(--hair);
+    display: flex; align-items: center; justify-content: space-between;
+    font-family: var(--mono); font-size: 11.5px; color: var(--ink-2);
+  }
+  .prompt-l { display: inline-flex; align-items: center; gap: 8px; }
+  .phint { font-size: 11px; color: var(--muted); white-space: nowrap; }
+
+  /* Right 288px Inspector */
+  .inspector {
+    width: 288px; flex-shrink: 0; border-left: 1px solid var(--hair-mid);
+    padding: 20px 22px; display: flex; flex-direction: column; gap: 22px;
+    background: var(--sheet); overflow-y: auto;
+  }
+  .id-block { display: flex; flex-direction: column; gap: 14px; }
+  .id-row { display: flex; align-items: center; gap: 11px; }
+  .id-ico {
+    width: 34px; height: 34px; border-radius: 8px; background: var(--well);
+    display: flex; align-items: center; justify-content: center; color: var(--ink); flex-shrink: 0;
+  }
+  .id-ico svg { width: 16px; height: 16px; }
+  .id-name { font-family: var(--mono); font-size: 13px; font-weight: 600; color: var(--ink); line-height: 1.25; }
+  .id-sub { font-size: 11.5px; color: var(--muted); font-family: var(--mono); margin-top: 2px; }
+  .id-btns { display: flex; align-items: center; gap: 8px; }
+  .id-btns .btn-line { flex: 1; }
+
+  .sec { display: flex; flex-direction: column; gap: 7px; }
+  .sec-t { font-size: 11.5px; font-weight: 500; color: var(--muted); }
+  .kv { display: flex; justify-content: space-between; align-items: center; font-size: 12.2px; padding: 2px 0; gap: 8px; }
+  .kv .k { color: var(--muted); }
+  .kv .v { color: var(--ink); font-family: var(--mono); font-size: 11.8px; text-align: right; }
+  .kv .v.ok { color: var(--ok-txt); }
+
+  .sha-hd { display: flex; justify-content: space-between; align-items: center; }
+  .sha-copy {
+    border: none; background: transparent; padding: 0; cursor: pointer;
+    font-family: var(--sans); font-size: 11px; color: var(--ink-2);
+    display: inline-flex; align-items: center; gap: 4px;
+  }
+  .sha-copy:hover { color: var(--ink); }
+  .sha-copy svg { width: 11px; height: 11px; }
+  .sha-well {
+    background: var(--term); border-radius: 6px; padding: 9px 10px;
+    font-family: var(--mono); font-size: 11px; color: var(--ink);
+    line-height: 1.7; letter-spacing: 0.015em; word-break: break-all; cursor: pointer;
+  }
+  .sum-lines { font-family: var(--mono); font-size: 11.8px; color: var(--ink-2); line-height: 1.75; }
+
+  /* Sub-views inside single sheet */
+  .page-scroll { flex: 1; min-height: 0; overflow: auto; padding: 18px 22px 24px; display: flex; flex-direction: column; gap: 16px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .grow { flex: 1; min-width: 170px; }
+  .input {
+    background: var(--term); border: 1px solid var(--ctrl-line); border-radius: 6px; color: var(--ink);
+    font-family: var(--mono); font-size: 12px; padding: 6px 10px; height: 30px; outline: none;
+  }
+  .input:focus { border-color: var(--ink-2); }
+  pre.term {
+    background: var(--term); color: var(--ink); font-family: var(--mono); font-size: 12px;
+    line-height: 1.72; padding: 13px 15px; border-radius: 7px; border: 1px solid var(--hair-mid);
+    overflow: auto; max-height: 360px; white-space: pre-wrap; word-break: break-word;
+  }
+
+  .dev-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .dev-card {
+    border: 1px solid var(--hair-mid); background: var(--term); border-radius: 7px; padding: 11px 14px;
+    cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  }
+  .dev-card.sel { background: var(--row-sel); border-color: var(--ctrl-line); }
+  .dev-sn { font-family: var(--mono); font-size: 12px; font-weight: 500; color: var(--ink); }
+  .fport-list { display: flex; flex-direction: column; border-top: 1px solid var(--hair); }
+  .fport-row {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 9px 0;
+    border-bottom: 1px solid var(--hair); font-family: var(--mono); font-size: 12px;
+  }
+
+  .drop-zone {
+    border: 1px dashed var(--ctrl-line); border-radius: 7px; padding: 12px 14px; text-align: center;
+    font-size: 12px; color: var(--muted); background: var(--term); cursor: pointer;
+  }
+  .drop-zone.drag { border-color: var(--rx); background: var(--rx-soft); color: var(--rx); }
+
+  .two-col { flex: 1; min-height: 0; display: grid; grid-template-columns: 1.05fr 1fr; }
+  .col-pad { padding: 18px 22px; display: flex; flex-direction: column; gap: 10px; overflow: auto; }
+  .col-pad + .col-pad { border-left: 1px solid var(--hair-mid); }
+  .zip-list { flex: 1; min-height: 180px; overflow: auto; border-top: 1px solid var(--hair); }
+  .zip-row { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid var(--hair); font-family: var(--mono); font-size: 11.5px; gap: 8px; }
+  .test-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
+  .test-item { display: flex; align-items: center; gap: 7px; padding: 5px 8px; border-radius: 5px; background: var(--term); font-family: var(--mono); font-size: 11px; color: var(--ink-2); }
+  .inline-stats { display: flex; flex-wrap: wrap; gap: 10px; font-size: 12px; color: var(--muted); }
+  .ok-t { color: var(--ok-txt); }
+  .bad-t { color: var(--bad); }
+
+  /* Bridge metrics (flat inline row + 20 neutral micro bars) */
+  .bridge-stats { display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 20px; padding: 10px 0 14px; border-bottom: 1px solid var(--hair); align-items: end; }
+  .lat-num { display: flex; align-items: baseline; gap: 4px; }
+  .lat-v { font-family: var(--mono); font-size: 24px; font-weight: 500; letter-spacing: -0.03em; color: var(--ink); line-height: 1.05; }
+  .mbars { display: flex; align-items: flex-end; gap: 5px; height: 24px; margin-top: 4px; }
+  .mbar { width: 3px; border-radius: 1.5px; background: var(--bar); }
+  .mbar.last { background: var(--bar-last); }
+
+  .prop-list { display: flex; flex-direction: column; }
+  .prop-row {
+    display: grid; grid-template-columns: 140px 100px 1fr; padding: 13px 0;
+    border-bottom: 1px solid var(--hair); gap: 12px; align-items: center; font-size: 12.5px;
+  }
+  .prop-row:last-child { border-bottom: none; }
+  .prop-row .k { font-family: var(--mono); font-weight: 600; color: var(--ink); font-size: 12px; }
+  .prop-row .m { font-size: 12px; color: var(--muted); }
+  .prop-row .d { color: var(--ink-2); }
+
+  /* Invisible 26px bottom shell status bar */
+  .footbar {
+    height: 26px; flex-shrink: 0; padding: 0 16px 0 212px;
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 11.5px; color: var(--muted);
+  }
+  .fb-g { display: inline-flex; align-items: center; gap: 8px; }
+  .fb-m { font-family: var(--mono); font-size: 11px; }
+  .fb-dot { width: 5.5px; height: 5.5px; border-radius: 50%; background: var(--ok-dot); display: inline-block; }
+  .fb-sep { color: var(--muted-2); }
+
+  /* Modals & Toast */
+  .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.34); backdrop-filter: blur(4px); display: none; align-items: flex-start; justify-content: center; padding-top: 13vh; z-index: 99; }
+  [data-theme="dark"] .modal-bg { background: rgba(0,0,0,0.56); }
+  .modal-bg.open { display: flex; }
+  .modal { width: min(460px, 92vw); background: var(--sheet); border-radius: 10px; box-shadow: 0 24px 64px rgba(0,0,0,0.22), 0 0 0 1px var(--hair-mid); overflow: hidden; }
+  .modal-head { padding: 12px 16px; border-bottom: 1px solid var(--hair); display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 600; }
+  .modal-body { padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }
+  .palette-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; cursor: pointer; font-size: 12.5px; color: var(--ink-2); border-radius: 6px; }
+  .palette-item:hover, .palette-item.kb-sel { background: var(--row-sel); color: var(--ink); }
+  .toast { position: fixed; right: 20px; bottom: 34px; background: var(--pri-bg); color: var(--pri-ink); padding: 7px 13px; border-radius: 7px; font-size: 12px; font-weight: 500; box-shadow: 0 8px 24px rgba(0,0,0,0.18); opacity: 0; transform: translateY(6px); transition: all 0.14s; pointer-events: none; z-index: 120; }
+  .toast.show { opacity: 1; transform: none; }
+
+  @media (max-width: 1020px) {
+    .inspector { display: none; }
+    .footbar { padding: 0 14px; }
+    .cmdbar { width: 190px; }
+    .two-col { grid-template-columns: 1fr; }
+    .col-pad + .col-pad { border-left: none; border-top: 1px solid var(--hair-mid); }
+  }
+  @media (max-width: 720px) {
+    .sidebar, .tb-main .crumb, .cmdbar, .footbar { display: none; }
+    .tb-brand { width: auto; }
+    .tb-main { grid-template-columns: 1fr; }
+    .sheet { margin: 0 8px 8px 8px; }
+    .litem { grid-template-columns: 1fr auto; }
+    .ldesc, .lsize, .lmode { display: none; }
+    .dev-grid, .bridge-stats, .prop-row, .test-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="topbar">
+    <div class="tb-brand">
+      <div class="bico" aria-hidden="true">
+        <svg width="21" height="21" viewBox="0 0 28 28" fill="none">
+          <rect width="28" height="28" rx="6" fill="#EFEFF1"/>
+          <rect x="4.5" y="4.5" width="19" height="19" rx="4.5" fill="#17181C"/>
+          <path d="M9.6 11.2L13 14L9.6 16.8" stroke="#F4F5F7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+          <line x1="14.6" y1="16.8" x2="18.2" y2="16.8" stroke="#F4F5F7" stroke-width="1.9" stroke-linecap="round"/>
+          <circle cx="24" cy="4" r="1.45" fill="#16A34A"/>
+        </svg>
+      </div>
+      <span class="bname">ohos-ai-kit</span>
+    </div>
+    <div class="tb-main">
+      <div class="crumb"><span id="crumbSec">编译与产物</span><span class="sl">/</span><span id="crumbItem" class="cur">ohos-ui-server</span></div>
+      <button class="cmdbar" onclick="openPalette()">
+        <span class="cmdbar-l">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <span>搜索页面、产物或操作...</span>
+        </span>
+        <span class="kbd">Ctrl K</span>
+      </button>
+      <div class="tb-r">
+        <button class="ibtn" title="刷新环境" onclick="loadEnv()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+        </button>
+        <button class="ibtn" title="切换浅色 / 深色（命令面板可恢复跟随系统）" onclick="toggleTheme()">
+          <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="middle">
+    <aside class="sidebar">
+      <nav class="nav-group">
+        <div class="ngrp">
+          <div class="nhd">构建与部署</div>
+          <button class="nit active" data-tab="build">
+            <span class="nit-l"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg><span>编译与产物</span></span>
+            <span class="ncnt">6</span>
+          </button>
+          <button class="nit" data-tab="hdc">
+            <span class="nit-l"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>HDC 与转发</span></span>
+          </button>
+        </div>
+        <div class="ngrp">
+          <div class="nhd">联调与校验</div>
+          <button class="nit" data-tab="bridge">
+            <span class="nit-l"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg><span>协议联调</span></span>
+          </button>
+          <button class="nit" data-tab="verify">
+            <span class="nit-l"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg><span>校验与测试</span></span>
+          </button>
+          <button class="nit" data-tab="about">
+            <span class="nit-l"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>关于与合规</span></span>
+          </button>
+        </div>
+      </nav>
+
+      <div class="sfoot">
+        <div class="sfoot-r"><span class="sfoot-l"><i id="indClang" class="dot"></i>clang</span><span id="txtClang" class="sfoot-v">--</span></div>
+        <div class="sfoot-r"><span class="sfoot-l"><i id="indHdc" class="dot"></i>hdc</span><span id="txtHdc" class="sfoot-v">--</span></div>
+        <div class="sfoot-r"><span class="sfoot-l"><i id="indJava" class="dot"></i>java</span><span id="txtJava" class="sfoot-v">--</span></div>
+        <div class="sfoot-r"><span class="sfoot-l"><i id="indPy" class="dot"></i>python3</span><span id="txtPy" class="sfoot-v">--</span></div>
+      </div>
+    </aside>
+
+    <main class="sheet">
+      <!-- Build -->
+      <section id="tab-build" class="view active">
+        <div class="main-col">
+          <div class="subhead">
+            <div class="sdk-inline">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+              <strong id="sdkLbl">自动探测中...</strong>
+              <button class="sdk-link" onclick="pickSdk()">更改目录</button>
+            </div>
+            <div class="head-acts">
+              <button class="btn-quiet" onclick="openTarget('dist')">打开 dist</button>
+              <button id="btnBuild" class="btn-pri" onclick="runBuild()">编译并自签</button>
+            </div>
+          </div>
+
+          <div id="artGrid" class="list-pane"></div>
+
+          <div class="term-pane">
+            <div class="tbar">
+              <div class="ttabs">
+                <button id="btBuild" class="ttab txt on" onclick="switchBuildTab('build')">构建输出</button>
+                <button id="btScript" class="ttab" onclick="switchBuildTab('script')">build-ohos-tools.ps1</button>
+                <button id="btTests" class="ttab txt" onclick="switchBuildTab('tests')">集成测试 (36)</button>
+              </div>
+              <div class="tacts">
+                <span id="buildWarnHint">0 警告</span>
+                <button class="tact" onclick="copyText(getActiveBuildText())">复制</button>
+                <button class="tact" onclick="clearBuildLog()">清空</button>
+              </div>
+            </div>
+            <div id="buildLogWrap" class="log-wrap"><div id="buildLog"></div></div>
+            <div class="prompt">
+              <span class="prompt-l"><span class="dot ok" style="width:5.5px;height:5.5px"></span><span id="buildSummaryLine">准备就绪 · 点击右上角「编译并自签」构建全部 6 个 AArch64 产物</span></span>
+              <span id="rootLbl" class="phint">Studio v1.0.0</span>
+            </div>
+          </div>
+        </div>
+
+        <aside class="inspector">
+          <div class="id-block">
+            <div class="id-row">
+              <div id="siIco" class="id-ico"></div>
+              <div style="min-width:0">
+                <div id="siName" class="id-name">ohos-ui-server</div>
+                <div id="siSub" class="id-sub">aarch64 · 自签 ELF64</div>
+              </div>
+            </div>
+            <div class="id-btns">
+              <button class="btn-line" onclick="runBuild()">重新编译</button>
+              <button class="btn-line" onclick="openTarget('dist')">定位文件</button>
+            </div>
+          </div>
+
+          <div class="sec">
+            <div class="sec-t">产物属性</div>
+            <div class="kv"><span class="k">体积</span><span id="siSize" class="v">-</span></div>
+            <div class="kv"><span class="k">目标</span><span class="v">aarch64-linux-ohos</span></div>
+            <div class="kv"><span class="k">签名</span><span id="siSign" class="v ok">selfSign=1</span></div>
+            <div class="kv"><span class="k">告警</span><span class="v ok">0 warnings</span></div>
+          </div>
+
+          <div class="sec">
+            <div class="sha-hd">
+              <span class="sec-t">SHA-256</span>
+              <button class="sha-copy" onclick="copyText(siFullSha)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>复制</button>
+            </div>
+            <div id="siSha" class="sha-well" onclick="copyText(siFullSha)" title="点击复制完整 SHA-256">—</div>
+          </div>
+
+          <div class="sec">
+            <div class="sec-t">编译参数</div>
+            <div id="siFlags" class="sum-lines">-O2 -Wall -Wextra<br>--target=aarch64-linux-ohos</div>
+          </div>
+
+          <div class="sec">
+            <div class="sec-t">源码与资源</div>
+            <div class="kv"><span class="k">主源码</span><span id="siSrc" class="v">ohos_ui_server.c</span></div>
+            <div class="kv"><span class="k">内嵌头</span><span id="siHdr" class="v">ui_assets.h</span></div>
+            <div class="kv"><span class="k">页面</span><span id="siPage" class="v">webui/index.html</span></div>
+          </div>
+        </aside>
+      </section>
+
+      <!-- HDC -->
+      <section id="tab-hdc" class="view">
+        <div class="main-col">
+          <div class="subhead">
+            <div><span class="head-title">HDC 与转发</span><span class="head-sub">白名单推送 6 个 AArch64 产物与脚本，管理 USB 端口隧道</span></div>
+            <button id="btnRefreshDev" class="btn-pri" onclick="refreshDevices(this)">刷新设备</button>
+          </div>
+          <div class="page-scroll">
+            <div id="devGrid" class="dev-grid"><div style="color:var(--muted);font-size:12px">点击右上角「刷新设备」扫描已连接设备。</div></div>
+            <div class="row">
+              <input id="remoteDir" class="input grow" value="/data/local/tmp/ohos-ai-kit" />
+              <button id="btnPush" class="btn-pri" onclick="pushDevice(this)">推送 dist + scripts</button>
+              <button class="btn-line" onclick="copyInstallCmd()">复制安装命令</button>
+            </div>
+            <pre id="hdcLog" class="term" style="max-height:200px">仅白名单推送 6 个 AArch64 产物与 POSIX 脚本；本程序不会触碰无关应用。</pre>
+
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:8px">
+                <span class="sec-t">USB 端口转发（hdc fport）</span>
+                <div class="row">
+                  <button class="btn-line" onclick="addFport(19380,19380)">转发 19380</button>
+                  <button class="btn-line" onclick="addFport(19381,19381)">转发 19381</button>
+                  <button class="btn-quiet" onclick="refreshFport()">刷新</button>
+                  <button class="btn-quiet" onclick="openWebUi()">打开 WebUI</button>
+                </div>
+              </div>
+              <div class="row" style="margin-bottom:8px">
+                <input id="fpLocal" class="input" style="width:94px" value="19381" placeholder="本地端口" />
+                <span class="mono" style="color:var(--muted)">→</span>
+                <input id="fpRemote" class="input" style="width:94px" value="19381" placeholder="远端端口" />
+                <button id="btnAddFport" class="btn-line" onclick="addCustomFport(this)">添加转发</button>
+              </div>
+              <div id="fportList" class="fport-list"><div style="color:var(--muted);font-size:12px;padding:8px 0">选择设备后点击「刷新」或上方快捷按钮建立 USB 隧道。</div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Bridge -->
+      <section id="tab-bridge" class="view">
+        <div class="main-col">
+          <div class="subhead">
+            <div><span class="head-title">协议联调</span><span class="head-sub">5 字节二进制帧 TCP 客户端 · Ctrl+Enter</span></div>
+            <div class="head-acts">
+              <button class="btn-quiet" onclick="clearRtt()">清空样本</button>
+              <button class="btn-quiet" onclick="copyText(document.getElementById('bridgeLog').textContent)">复制</button>
+              <button class="btn-quiet" onclick="runBridge('__info')">__info</button>
+              <button class="btn-pri" onclick="runBridge('__ping')">__ping</button>
+            </div>
+          </div>
+          <div class="page-scroll">
+            <div class="row">
+              <input id="bHost" class="input" style="width:140px" value="127.0.0.1" />
+              <input id="bPort" class="input" style="width:86px" value="19380" />
+              <input id="bToken" class="input grow" type="password" placeholder="填入桥接 Token" />
+            </div>
+            <div class="bridge-stats">
+              <div>
+                <div class="sec-t">回环 RTT (<span id="bSamples">0</span> pts)</div>
+                <div class="lat-num"><span id="bRtt" class="lat-v">--</span></div>
+                <div id="bBars" class="mbars"></div>
+              </div>
+              <div>
+                <div class="sec-t">退出码 / 信号</div>
+                <div id="bExit" class="lat-v" style="margin-top:6px">--</div>
+              </div>
+              <div>
+                <div class="sec-t">协议状态</div>
+                <div id="bState" class="lat-v" style="margin-top:6px;color:var(--muted)">待探测</div>
+              </div>
+            </div>
+            <div class="row">
+              <input id="bCmd" class="input" style="width:140px" value="agy" />
+              <input id="bArgs" class="input grow" value="--version" placeholder='参数（支持引号如 --msg "hello world"）' />
+              <button id="btnBridgeExec" class="btn-pri" onclick="runBridge(document.getElementById('bCmd').value.trim())">执行</button>
+            </div>
+            <pre id="bridgeLog" class="term" style="flex:1;max-height:none;min-height:220px">点击 __ping / __info 验证与平板桥接守护进程的连通性。</pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- Verify & Tests -->
+      <section id="tab-verify" class="view">
+        <div class="two-col">
+          <div class="col-pad">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <span class="head-title">发行包校验</span>
+              <button class="btn-line" onclick="pickZip()">浏览...</button>
+            </div>
+            <div id="dropZone" class="drop-zone">拖入任意 .zip 秒算本地 SHA-256（256 MB 保护）</div>
+            <div class="row">
+              <input id="zipPath" class="input grow" placeholder="选择 ohos-ai-kit-v1.0.0.zip" />
+              <button id="btnVerify" class="btn-pri" onclick="verifyZip(this)">校验</button>
+            </div>
+            <div class="row">
+              <input id="expectHash" class="input grow" placeholder="粘贴期望 SHA-256 自动比对（可选）" oninput="updateHashMatch()" />
+              <span id="hashMatchTag" style="font-size:12px;display:none">待校验</span>
+            </div>
+            <div id="zipBadges" class="inline-stats"></div>
+            <div id="zipMeta" class="mono" style="font-size:11.5px;color:var(--muted)"></div>
+            <div id="zipHash" class="sha-well" title="点击复制 SHA-256">点击「校验」计算 SHA-256</div>
+            <div id="zipList" class="zip-list"></div>
+          </div>
+
+          <div class="col-pad">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <span class="head-title">跨语言协议集成测试</span>
+              <button id="btnTests" class="btn-pri" onclick="runTests(this)">运行 36 项测试</button>
+            </div>
+            <div id="testSummary" class="mono" style="font-size:12px;color:var(--muted)">Python + Node.js + Windows Studio C# 反射端到端校验</div>
+            <div id="testGrid" class="test-grid"></div>
+            <pre id="testLog" class="term" style="flex:1;max-height:220px;margin-top:4px"></pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- About -->
+      <section id="tab-about" class="view">
+        <div class="main-col">
+          <div class="subhead">
+            <div><span class="head-title">关于与合规</span><span class="head-sub">ohos-ai-kit v1.0.0 · MIT 开源，零第三方闭源分发</span></div>
+            <div class="head-acts">
+              <button class="btn-quiet" onclick="openTarget('root')">打开目录</button>
+              <button class="btn-pri" onclick="openTarget('github')">打开 GitHub</button>
+            </div>
+          </div>
+          <div class="page-scroll">
+            <div class="prop-list">
+              <div class="prop-row"><span class="k">Web GUI</span><span class="m">免侧载</span><span class="d">fork() 并发 C 单二进制，内嵌浅/深双模本地控制台（127.0.0.1:19381）</span></div>
+              <div class="prop-row"><span class="k">Win Studio</span><span class="m">原生 EXE</span><span class="d">PerMonitorV2 高 DPI · 自动探测 SDK · 自定义 hdc fport · Zip Bomb 防护校验</span></div>
+              <div class="prop-row"><span class="k">ArkTS App</span><span class="m">HarmonyOS</span><span class="d">一多三断点布局 · 20 柱延迟读数 · 仅 2 个普通开放权限（零受限 ACL）</span></div>
+              <div class="prop-row"><span class="k">核心与 SDK</span><span class="m">MIT</span><span class="d">6 个自签 AArch64 产物 + ArkTS / Node / Python 零依赖 SDK（36 项测试通过）</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <footer class="footbar">
+    <span class="fb-g">
+      <span class="fb-dot"></span>
+      <span id="fbSdk">SDK 检测中</span>
+      <span class="fb-sep">·</span>
+      <span id="fbSign" class="fb-m">0/6 自签</span>
+    </span>
+    <span class="fb-g fb-m">
+      <span>36/36 测试</span>
+      <span class="fb-sep">·</span>
+      <span id="osTag">Windows</span>
+    </span>
+  </footer>
+</div>
+
+<div id="paletteModal" class="modal-bg" onclick="if(event.target===this)closePalette()">
+  <div class="modal">
+    <div class="modal-head"><span>快捷指令</span><span class="kbd">↑↓ ↵ · ESC</span></div>
+    <div class="modal-body">
+      <input id="paletteSearch" class="input" placeholder="搜索页面或操作..." oninput="paletteIdx=0;renderPalette()" />
+      <div id="paletteItems" style="display:flex;flex-direction:column;gap:2px"></div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast">已复制</div>
+<script>
+(function () {
+  var TOKEN = '';
+  var u = new URL(window.location.href);
+  if (u.searchParams.get('token')) {
+    TOKEN = u.searchParams.get('token');
+    sessionStorage.setItem('st_tok', TOKEN);
+    u.searchParams.delete('token');
+    history.replaceState({}, '', u.pathname);
+  } else {
+    TOKEN = sessionStorage.getItem('st_tok') || '';
+  }
+  var selDev = '';
+  var lastFportRules = [];
+  var sysTheme = 'light';
+  var rttHist = [];
+  var lastZipHash = '';
+  var lastArtifacts = [];
+  var selectedArtName = 'ohos-ui-server';
+  var buildTab = 'build';
+  var rawBuildOutput = '准备就绪 · 点击右上角「编译并自签」构建全部 6 个 AArch64 产物。';
+  var rawTestOutput = '';
+  window.siFullSha = '';
+  var paletteMatches = [];
+  window.paletteIdx = 0;
+
+  var SUN_SVG = '<circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="22"/><line x1="2" y1="12" x2="4" y2="12"/><line x1="20" y1="12" x2="22" y2="12"/>';
+  var MOON_SVG = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+
+  var ART_META = {
+    'ohos-cli-bridge':   { desc: '回环守护进程 · 5 字节帧',   src: 'ohos_cli_bridge.c', hdr: '-',          page: '-',                flags: '-O2 -Wall -Wextra -pthread\n--target=aarch64-linux-ohos', ico: '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>' },
+    'ohos-cli-client':   { desc: '命令行帧客户端',           src: 'ohos_cli_client.c', hdr: '-',          page: '-',                flags: '-O2 -Wall -Wextra\n--target=aarch64-linux-ohos', ico: '<polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/>' },
+    'ohos-elf-audit':    { desc: 'ELF64 PT_LOAD 段体检',     src: 'ohos_elf_audit.c',  hdr: '-',          page: '-',                flags: '-O2 -Wall -Wextra\n--target=aarch64-linux-ohos', ico: '<rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6" rx="1"/>' },
+    'probe_mmap':        { desc: '内核映射与 mprotect 探针', src: 'probe_mmap.c',      hdr: '-',          page: '-',                flags: '-O2 -Wall -Wextra\n--target=aarch64-linux-ohos', ico: '<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>' },
+    'ohos-ui-server':    { desc: '并发本地 Web 服务',        src: 'ohos_ui_server.c',  hdr: 'ui_assets.h', page: 'webui/index.html', flags: '-O2 -Wall -Wextra\n--target=aarch64-linux-ohos', ico: '<rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>' },
+    'libohos_sigsys.so': { desc: 'seccomp SIGSYS 拦截库',    src: 'ohos_sigsys.c',     hdr: '-',          page: '-',                flags: '-O2 -fno-builtin -fPIC -shared\n-nostdlib -Wl,-soname,libohos_sigsys.so', ico: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>' }
+  };
+
+  function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+  function fmtSize(b) { return !b ? '-' : (b >= 1024 ? (b / 1024).toFixed(1) + ' KB' : b + ' B'); }
+  function fmtBytes(b) { return b ? String(b).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + ' B' : '-'; }
+  function parseArgs(raw) {
+    var out = [], re = /"([^"\\]*(?:\\.[^"\\]*)*)"|'([^']*)'|(\S+)/g, m;
+    while ((m = re.exec(raw)) !== null) {
+      if (m[1] !== undefined) out.push(m[1].replace(/\\(["\\])/g, '$1'));
+      else if (m[2] !== undefined) out.push(m[2]);
+      else out.push(m[3]);
+    }
+    return out;
+  }
+
+  function applyTheme(t) {
+    document.documentElement.setAttribute('data-theme', t);
+    var ic = document.getElementById('themeIcon');
+    if (ic) ic.innerHTML = t === 'dark' ? SUN_SVG : MOON_SVG;
+  }
+  applyTheme(localStorage.getItem('st_theme') || 'light');
+
+  function toast(m){ var t=document.getElementById('toast'); t.textContent=m; t.classList.add('show'); clearTimeout(window._t); window._t=setTimeout(function(){t.classList.remove('show');},1900); }
+  function fallbackCopy(s){
+    var ta=document.createElement('textarea'); ta.value=s; ta.style.position='fixed'; ta.style.left='-9999px';
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); toast('已复制'); }catch(e){ toast('复制失败'); }
+    document.body.removeChild(ta);
+  }
+  window.copyText = function(s){
+    if (!s) return;
+    if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(s).then(function(){toast('已复制');}, function(){fallbackCopy(s);});
+    else fallbackCopy(s);
+  };
+  document.getElementById('zipHash').addEventListener('click', function(){ window.copyText(this.textContent); });
+
+  window.renderColoredBuildLog = function (el, rawText) {
+    var lines = String(rawText || '').split('\n');
+    el.innerHTML = lines.map(function (ln, idx) {
+      var num = (idx + 1 < 10 ? '0' : '') + (idx + 1);
+      var t = ln.trim();
+      if (/^\[SIGNED\]/.test(t)) {
+        return '<div class="lrow"><span class="ln">' + num + '</span><span class="ltxt"><span class="lv-ok">SIGNED</span>  ' + esc(t.replace(/^\[SIGNED\]\s*/, '')) + '</span></div>';
+      }
+      if (/^Build complete/.test(t)) {
+        return '<div class="lrow"><span class="ln">' + num + '</span><span class="ltxt"><span class="lv-ok">DONE  </span>  ' + esc(t) + '</span></div>';
+      }
+      var m = t.match(/^(\[\d+\/\d+\]|\[SIGN\])\s*(.*)$/);
+      if (m) {
+        var hasOk = /\.\.\.\s*ok$/.test(m[2]);
+        return '<div class="lrow"><span class="ln">' + num + '</span><span class="ltxt"><span class="lv">' + esc(m[1]) + '</span>' + (m[1].length < 6 ? ' ' : '') + '  ' + (hasOk ? esc(m[2].replace(/ok$/, '')) + '<span class="lv-ok">ok</span>' : esc(m[2])) + '</span></div>';
+      }
+      if (/^ERROR/i.test(t)) {
+        return '<div class="lrow"><span class="ln">' + num + '</span><span class="ltxt"><span class="lv-err">' + esc(t) + '</span></span></div>';
+      }
+      return '<div class="lrow"><span class="ln">' + num + '</span><span class="ltxt">' + esc(ln) + '</span></div>';
+    }).join('');
+  };
+
+  window.getActiveBuildText = function () {
+    if (buildTab === 'tests') return rawTestOutput || '点击左侧「校验与测试」运行 36 项集成测试。';
+    if (buildTab === 'script') return 'scripts/build-ohos-tools.ps1 — 嵌入 webui/index.html -> src/ui_assets.h，使用 DevEco clang 编译 6 个 aarch64-linux-ohos 原生产物并用 binary-sign-tool.jar 自签。';
+    return rawBuildOutput;
+  };
+  window.switchBuildTab = function (tab) {
+    buildTab = tab;
+    document.getElementById('btBuild').classList.toggle('on', tab === 'build');
+    document.getElementById('btScript').classList.toggle('on', tab === 'script');
+    document.getElementById('btTests').classList.toggle('on', tab === 'tests');
+    window.renderColoredBuildLog(document.getElementById('buildLog'), window.getActiveBuildText());
+  };
+  window.clearBuildLog = function () {
+    if (buildTab === 'build') rawBuildOutput = '';
+    document.getElementById('buildLog').innerHTML = '';
+  };
+
+  function renderBridgeBars(arr) {
+    document.getElementById('bSamples').textContent = arr.length;
+    var box = document.getElementById('bBars');
+    if (!arr.length) {
+      var e = ''; for (var i = 0; i < 20; i++) e += '<span class="mbar" style="height:4px;opacity:0.4"></span>';
+      box.innerHTML = e; return;
+    }
+    var padded = arr.slice(-20);
+    while (padded.length < 20) padded.unshift(arr[0]);
+    var mx = Math.max.apply(null, arr.concat([1])) * 1.1;
+    box.innerHTML = padded.map(function (v, idx) {
+      var h = Math.max(Math.round((v / mx) * 24), 4);
+      return '<span class="mbar' + (idx === padded.length - 1 ? ' last' : '') + '" style="height:' + h + 'px"></span>';
+    }).join('');
+  }
+  renderBridgeBars([]);
+
+  function renderInspectorArt() {
+    var art = null;
+    for (var i = 0; i < lastArtifacts.length; i++) if (lastArtifacts[i].name === selectedArtName) { art = lastArtifacts[i]; break; }
+    if (!art && lastArtifacts.length) { art = lastArtifacts[0]; selectedArtName = art.name; }
+    var name = art ? art.name : selectedArtName;
+    var meta = ART_META[name] || { src: name + '.c', hdr: '-', page: '-', flags: '-O2 -Wall -Wextra', ico: '<rect x="4" y="4" width="16" height="16" rx="2"/>' };
+    document.getElementById('siIco').innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">' + meta.ico + '</svg>';
+    document.getElementById('siName').textContent = name;
+    document.getElementById('siSub').textContent = 'aarch64 · ' + (art && art.exists ? '自签 ELF64' : '待编译');
+    document.getElementById('siSize').textContent = art && art.exists ? fmtBytes(art.size) : '-';
+    document.getElementById('siSign').textContent = art && art.exists ? 'selfSign=1' : '未签名';
+    document.getElementById('siSign').className = 'v ' + (art && art.exists ? 'ok' : '');
+    window.siFullSha = (art && art.sha256) ? art.sha256 : '';
+    document.getElementById('siSha').innerHTML = window.siFullSha ? (esc(window.siFullSha.slice(0, 32)) + '<br>' + esc(window.siFullSha.slice(32))) : '待构建';
+    document.getElementById('siFlags').innerHTML = esc(meta.flags).replace(/\n/g, '<br>');
+    document.getElementById('siSrc').textContent = meta.src;
+    document.getElementById('siHdr').textContent = meta.hdr;
+    document.getElementById('siPage').textContent = meta.page;
+    var tabOn = document.querySelector('.nit.active');
+    if (tabOn && tabOn.getAttribute('data-tab') === 'build') document.getElementById('crumbItem').textContent = name;
+  }
+
+  function renderArtList() {
+    var g = document.getElementById('artGrid'); g.innerHTML = '';
+    var signedCnt = 0;
+    lastArtifacts.forEach(function (a) {
+      if (a.exists) signedCnt++;
+      var meta = ART_META[a.name] || { desc: a.role || '', ico: '<rect x="4" y="4" width="16" height="16" rx="2"/>' };
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'litem' + (a.name === selectedArtName ? ' sel' : '');
+      btn.innerHTML =
+        '<span class="lname"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">' + meta.ico + '</svg>' + esc(a.name || '') + '</span>' +
+        '<span class="ldesc">' + esc(meta.desc || a.role || '') + '</span>' +
+        '<span class="lsize">' + esc(fmtSize(a.size)) + '</span>' +
+        '<span class="lmode">' + esc(a.sha256 ? a.sha256.slice(0, 12) : '—') + '</span>' +
+        '<span class="lstat"><span class="dot ' + (a.exists ? 'ok' : '') + '"></span>' + (a.exists ? '已签名' : '未编译') + '</span>';
+      btn.onclick = function () { selectedArtName = a.name; renderArtList(); renderInspectorArt(); };
+      g.appendChild(btn);
+    });
+    document.getElementById('fbSign').textContent = signedCnt + '/' + (lastArtifacts.length || 6) + ' 自签通过';
+  }
+
+  window.toggleTheme = function(){ var n = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'; applyTheme(n); localStorage.setItem('st_theme', n); };
+  window.resetThemeToSystem = function(){ localStorage.removeItem('st_theme'); applyTheme(sysTheme); toast('已恢复跟随 Windows 系统主题'); };
+  window.switchTab = function(id){
+    var navs = document.querySelectorAll('[data-tab]');
+    for (var j=0;j<navs.length;j++) navs[j].classList.toggle('active', navs[j].getAttribute('data-tab')===id);
+    var vs = document.querySelectorAll('.view'); for (var k=0;k<vs.length;k++) vs[k].classList.remove('active');
+    document.getElementById('tab-'+id).classList.add('active');
+    var labels = { build:'编译与产物', hdc:'HDC 与转发', bridge:'协议联调', verify:'校验与测试', about:'关于与合规' };
+    document.getElementById('crumbSec').textContent = labels[id] || id;
+    document.getElementById('crumbItem').textContent = id === 'build' ? selectedArtName : 'v1.0.0';
+  };
+  var navBtns = document.querySelectorAll('[data-tab]');
+  for (var i=0;i<navBtns.length;i++) navBtns[i].addEventListener('click', function(){ window.switchTab(this.getAttribute('data-tab')); });
+
+  var paletteActions = [
+    { name:'前往：编译与产物', hint:'页面', run:function(){ window.switchTab('build'); } },
+    { name:'前往：HDC 与转发', hint:'页面', run:function(){ window.switchTab('hdc'); } },
+    { name:'前往：协议联调', hint:'页面', run:function(){ window.switchTab('bridge'); } },
+    { name:'前往：校验与测试', hint:'页面', run:function(){ window.switchTab('verify'); } },
+    { name:'前往：关于与合规', hint:'页面', run:function(){ window.switchTab('about'); } },
+    { name:'执行：编译并自签', hint:'操作', run:function(){ window.switchTab('build'); window.runBuild(); } },
+    { name:'执行：更改 DevEco SDK 目录', hint:'配置', run:function(){ window.pickSdk(); } },
+    { name:'执行：运行 36 项协议测试', hint:'操作', run:function(){ window.switchTab('verify'); window.runTests(document.getElementById('btnTests')); } },
+    { name:'外观：切换浅色 / 深色主题', hint:'外观', run:function(){ window.toggleTheme(); } },
+    { name:'外观：跟随 Windows 系统主题', hint:'外观', run:function(){ window.resetThemeToSystem(); } }
+  ];
+  window.openPalette = function(){ document.getElementById('paletteModal').classList.add('open'); var s=document.getElementById('paletteSearch'); s.value=''; window.paletteIdx=0; window.renderPalette(); setTimeout(function(){s.focus();},25); };
+  window.closePalette = function(){ document.getElementById('paletteModal').classList.remove('open'); };
+  window.renderPalette = function(){
+    var q=(document.getElementById('paletteSearch').value||'').toLowerCase();
+    var box=document.getElementById('paletteItems'); box.innerHTML='';
+    paletteMatches=paletteActions.filter(function(a){ return !q || a.name.toLowerCase().indexOf(q)>=0; });
+    if(window.paletteIdx>=paletteMatches.length) window.paletteIdx=Math.max(paletteMatches.length-1,0);
+    paletteMatches.forEach(function(a, idx){
+      var d=document.createElement('div'); d.className='palette-item'+(idx===window.paletteIdx?' kb-sel':'');
+      d.innerHTML='<span>'+esc(a.name)+'</span><span class="kbd">'+esc(a.hint)+'</span>';
+      d.onclick=function(){ window.closePalette(); a.run(); };
+      box.appendChild(d);
+    });
+  };
+  document.addEventListener('keydown', function(e){
+    if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){ e.preventDefault(); window.openPalette(); return; }
+    if(e.key==='Escape'){ window.closePalette(); return; }
+    var pm=document.getElementById('paletteModal');
+    if(pm.classList.contains('open')&&paletteMatches.length>0){
+      if(e.key==='ArrowDown'){ e.preventDefault(); window.paletteIdx=(window.paletteIdx+1)%paletteMatches.length; window.renderPalette(); }
+      else if(e.key==='ArrowUp'){ e.preventDefault(); window.paletteIdx=(window.paletteIdx-1+paletteMatches.length)%paletteMatches.length; window.renderPalette(); }
+      else if(e.key==='Enter'){ e.preventDefault(); var act=paletteMatches[window.paletteIdx]; window.closePalette(); if(act) act.run(); }
+    }
+  });
+  ['bCmd','bArgs','bHost','bPort'].forEach(function(id){
+    document.getElementById(id).addEventListener('keydown', function(e){
+      if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){ e.preventDefault(); window.runBridge(document.getElementById('bCmd').value.trim()); }
+    });
+  });
+
+  var dz = document.getElementById('dropZone');
+  dz.addEventListener('dragover', function(e){ e.preventDefault(); dz.classList.add('drag'); });
+  dz.addEventListener('dragleave', function(){ dz.classList.remove('drag'); });
+  dz.addEventListener('drop', async function(e){
+    e.preventDefault(); dz.classList.remove('drag');
+    var file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (!file) return;
+    if (file.size > 256 * 1024 * 1024) { dz.textContent = '文件超过 256 MB，请改用下方路径校验'; return; }
+    dz.textContent = '计算中：' + file.name + ' ...';
+    try {
+      var buf = await file.arrayBuffer();
+      var dig = await crypto.subtle.digest('SHA-256', buf);
+      var arr = Array.from(new Uint8Array(dig));
+      lastZipHash = arr.map(function(b){ return ('0'+b.toString(16)).slice(-2); }).join('').toUpperCase();
+      document.getElementById('zipMeta').textContent = file.name + ' · ' + file.size + ' bytes';
+      document.getElementById('zipHash').textContent = lastZipHash;
+      window.updateHashMatch();
+      dz.textContent = '已完成本地校验：' + file.name;
+    } catch (err) { dz.textContent = '拖放计算失败：' + err.message; }
+  });
+
+  async function api(p, opts) {
+    opts = opts || {};
+    var h = opts.headers || {}; h['X-Studio-Token'] = TOKEN;
+    var r = await fetch(p, { method: opts.method || 'GET', headers: h, body: opts.body });
+    var d = await r.json();
+    if (!r.ok) throw new Error(d.error || ('HTTP ' + r.status));
+    return d;
+  }
+
+  function setInd(idDot, idTxt, ok) {
+    document.getElementById(idDot).className = 'dot ' + (ok ? 'ok' : 'bad');
+    var el = document.getElementById(idTxt);
+    el.textContent = ok ? 'ok' : '--';
+    el.style.color = ok ? 'var(--muted)' : 'var(--bad)';
+  }
+
+  window.renderEnv = function (d) {
+    if (d.win_system_theme) {
+      sysTheme = d.win_system_theme;
+      if (!localStorage.getItem('st_theme')) applyTheme(sysTheme);
+    }
+    document.getElementById('rootLbl').textContent = d.root ? ('Studio · ' + d.root) : 'Studio v1.0.0';
+    document.getElementById('sdkLbl').textContent = d.sdk_root || '未检测到（点击右侧更改目录）';
+    document.getElementById('fbSdk').textContent = d.sdk_root ? 'SDK 就绪' : 'SDK 未配置';
+    document.getElementById('osTag').textContent = d.os_version ? d.os_version.replace('Microsoft ', '') : 'Windows';
+    setInd('indClang', 'txtClang', !!d.has_clang);
+    setInd('indHdc', 'txtHdc', !!d.has_hdc);
+    setInd('indJava', 'txtJava', !!d.has_java);
+    setInd('indPy', 'txtPy', !!d.has_python);
+    if (d.default_zip && !document.getElementById('zipPath').value) document.getElementById('zipPath').value = d.default_zip;
+    lastArtifacts = d.artifacts || [];
+    renderArtList();
+    renderInspectorArt();
+  };
+  window.loadEnv = async function () { try { window.renderEnv(await api('/api/env')); } catch (e) {} };
+  window.pickSdk = async function () {
+    try {
+      var p = await api('/api/config/pick-sdk', { method:'POST' });
+      if (!p.path) return;
+      var env = await api('/api/config/sdk', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ sdk_root: p.path }) });
+      window.renderEnv(env); toast('SDK 目录已保存');
+    } catch (e) { toast('无效 SDK: ' + e.message); }
+  };
+  window.runBuild = async function () {
+    var btn = document.getElementById('btnBuild'); btn.disabled = true;
+    rawBuildOutput = '正在编译并自签 6 个 AArch64 产物...';
+    window.switchBuildTab('build');
+    try {
+      var d = await api('/api/build', { method: 'POST' });
+      rawBuildOutput = d.output || '';
+      window.renderColoredBuildLog(document.getElementById('buildLog'), rawBuildOutput);
+      document.getElementById('buildSummaryLine').textContent = d.exit_code === 0 ? 'libohos_sigsys.so 未定义外部符号 0 · 6/6 自签完成' : ('构建失败 · exit=' + d.exit_code);
+      await window.loadEnv();
+      toast(d.exit_code === 0 ? '编译自签完成' : '编译失败');
+    } catch (e) {
+      rawBuildOutput = 'ERROR: ' + e.message;
+      window.renderColoredBuildLog(document.getElementById('buildLog'), rawBuildOutput);
+    }
+    btn.disabled = false;
+  };
+  window.refreshDevices = async function (btn) {
+    if (btn) btn.disabled = true;
+    try {
+      var d = await api('/api/hdc/devices');
+      var g = document.getElementById('devGrid'); g.innerHTML = '';
+      if (!d.devices || !d.devices.length) { g.innerHTML = '<div style="color:var(--muted);font-size:12px">' + esc(d.error || '未检测到在线设备') + '</div>'; selDev=''; return; }
+      selDev = d.devices[0];
+      d.devices.forEach(function (sn, idx) {
+        var c = document.createElement('div'); c.className = 'dev-card' + (idx===0?' sel':'');
+        c.innerHTML = '<div><div class="dev-sn">' + esc(sn) + '</div><div style="font-size:11.5px;color:var(--muted)">HarmonyOS Device</div></div><span style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--ok-txt)"><span class="dot ok"></span>在线</span>';
+        c.addEventListener('click', function(){ selDev = sn; var all=g.querySelectorAll('.dev-card'); for(var x=0;x<all.length;x++) all[x].classList.remove('sel'); c.classList.add('sel'); window.refreshFport(); });
+        g.appendChild(c);
+      });
+      window.refreshFport();
+    } catch (e) { toast(e.message); }
+    finally { if (btn) btn.disabled = false; }
+  };
+  window.renderFportRules = function(rules) {
+    lastFportRules = rules || [];
+    var box = document.getElementById('fportList'); box.innerHTML = '';
+    if (!lastFportRules.length) { box.innerHTML = '<div style="color:var(--muted);font-size:12px;padding:8px 0">当前设备暂无 active USB 转发规则。</div>'; return; }
+    lastFportRules.forEach(function(r){
+      var row = document.createElement('div'); row.className = 'fport-row';
+      row.innerHTML = '<span><strong>' + esc(r.local) + '</strong> → ' + esc(r.remote) + '</span>';
+      var rm = document.createElement('button'); rm.className = 'btn-danger-q'; rm.textContent = '移除';
+      rm.onclick = function(){ window.removeFport(r.local, r.remote); };
+      row.appendChild(rm); box.appendChild(row);
+    });
+  };
+  window.refreshFport = async function(){
+    if (!selDev) { toast('请先刷新并选择设备'); return; }
+    try { var d = await api('/api/hdc/fport?target=' + encodeURIComponent(selDev)); window.renderFportRules(d.rules || []); }
+    catch (e) { toast(e.message); }
+  };
+  window.addFport = async function(lp, rp){
+    if (!selDev) { toast('请先刷新并选择设备'); return; }
+    try {
+      var d = await api('/api/hdc/fport', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ target: selDev, local_port: lp, remote_port: rp }) });
+      if (d.exit_code === 0) toast('已建立转发 ' + lp + '→' + rp);
+      else toast('转发失败: ' + ((d.output || ('exit=' + d.exit_code)).trim().split('\n')[0]));
+      await window.refreshFport();
+    } catch (e) { toast(e.message); }
+  };
+  window.addCustomFport = async function(btn){
+    var lpStr = String(document.getElementById('fpLocal').value || '').trim();
+    var rpStr = String(document.getElementById('fpRemote').value || '').trim();
+    var lp = Number(lpStr), rp = Number(rpStr);
+    if (!/^\d+$/.test(lpStr) || !/^\d+$/.test(rpStr) || lp < 1 || lp > 65535 || rp < 1 || rp > 65535) { toast('端口必须是 1~65535 的整数'); return; }
+    if (btn) btn.disabled = true;
+    try { await window.addFport(lp, rp); } finally { if (btn) btn.disabled = false; }
+  };
+  window.removeFport = async function(ls, rs){
+    if (!selDev) return;
+    try {
+      var d = await api('/api/hdc/fport-rm', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ target: selDev, local_spec: ls, remote_spec: rs }) });
+      if (d.exit_code === 0) toast('已移除转发');
+      else toast('移除失败: ' + ((d.output || ('exit=' + d.exit_code)).trim().split('\n')[0]));
+      await window.refreshFport();
+    } catch (e) { toast(e.message); }
+  };
+  window.pushDevice = async function (btn) {
+    if (!selDev) { toast('请先刷新并选择设备'); return; }
+    if (btn) btn.disabled = true;
+    document.getElementById('hdcLog').textContent = '推送中...';
+    try {
+      var d = await api('/api/hdc/push', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ target: selDev, remote: document.getElementById('remoteDir').value.trim() }) });
+      document.getElementById('hdcLog').textContent = '[pushed=' + d.pushed + ' failed=' + d.failed + ']\n' + (d.output || '');
+      toast(d.exit_code === 0 ? '全部推送完成' : '部分文件推送失败');
+    } catch (e) { document.getElementById('hdcLog').textContent = 'ERROR: ' + e.message; }
+    finally { if (btn) btn.disabled = false; }
+  };
+  window.copyInstallCmd = function () { window.copyText('sh ' + document.getElementById('remoteDir').value.trim() + '/scripts/install-hishell.sh'); };
+  window.clearRtt = function(){ rttHist=[]; renderBridgeBars(rttHist); document.getElementById('bRtt').textContent='--'; };
+  window.runBridge = async function (cmd) {
+    cmd = String(cmd || '').trim();
+    if (!cmd) { toast('请输入命令名'); return; }
+    var portStr = String(document.getElementById('bPort').value || '').trim();
+    var portNum = Number(portStr);
+    if (!/^\d+$/.test(portStr) || portNum < 1 || portNum > 65535) { toast('端口必须是 1~65535 的整数'); return; }
+    var rawA = document.getElementById('bArgs').value.trim();
+    var args = (cmd==='__ping'||cmd==='__info'||!rawA) ? [] : parseArgs(rawA);
+    var btn = document.getElementById('btnBridgeExec'); if (btn) btn.disabled = true;
+    try {
+      var d = await api('/api/bridge/exec', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ host:document.getElementById('bHost').value.trim(), port:portNum, token:document.getElementById('bToken').value.trim(), cmd:cmd, args:args }) });
+      rttHist.push(d.rtt_ms || 0); if(rttHist.length>20) rttHist.shift(); renderBridgeBars(rttHist);
+      document.getElementById('bRtt').textContent = (d.rtt_ms||0).toFixed(2)+' ms';
+      document.getElementById('bExit').textContent = d.exit_code+' / '+d.signal;
+      var st = document.getElementById('bState'); st.textContent = d.exit_code===0?'OK':'ERR'; st.style.color = d.exit_code===0?'var(--ok-txt)':'var(--bad)';
+      document.getElementById('bridgeLog').textContent = (d.stdout||'') + (d.stderr?'\n[stderr]\n'+d.stderr:'');
+    } catch (e) { document.getElementById('bridgeLog').textContent = 'ERROR: '+e.message; document.getElementById('bState').textContent='FAIL'; document.getElementById('bState').style.color='var(--bad)'; }
+    finally { if (btn) btn.disabled = false; }
+  };
+  window.updateHashMatch = function(){
+    var exp = (document.getElementById('expectHash').value || '').trim().toUpperCase();
+    var tag = document.getElementById('hashMatchTag');
+    if (!exp || !lastZipHash) { tag.style.display='none'; return; }
+    tag.style.display='inline';
+    if (exp === lastZipHash.toUpperCase()) { tag.className='ok-t'; tag.textContent='SHA-256 匹配'; }
+    else { tag.className='bad-t'; tag.textContent='不匹配'; }
+  };
+  window.pickZip = async function(){ try{ var d=await api('/api/zip/pick',{method:'POST'}); if(d.path) document.getElementById('zipPath').value=d.path; }catch(e){} };
+  window.verifyZip = async function(btn){
+    if (btn) btn.disabled = true;
+    try {
+      var d = await api('/api/zip/verify?path='+encodeURIComponent(document.getElementById('zipPath').value.trim()));
+      lastZipHash = d.sha256 || '';
+      document.getElementById('zipMeta').textContent = d.size+' bytes · '+d.entries.length+' 个条目';
+      document.getElementById('zipHash').textContent = lastZipHash;
+      var bs = d.backslash_count || 0, pc = d.pyc_count || 0, bh = d.brand_hits || 0;
+      document.getElementById('zipBadges').innerHTML =
+        '<span class="' + (bs===0?'ok-t':'bad-t') + '">反斜杠 ' + bs + '</span><span>·</span>' +
+        '<span class="' + (pc===0?'ok-t':'bad-t') + '">缓存 ' + pc + '</span><span>·</span>' +
+        '<span class="' + (bh===0?'ok-t':'bad-t') + '">残留 ' + bh + '</span>';
+      window.updateHashMatch();
+      dz.textContent = '拖入任意 .zip 秒算本地 SHA-256（256 MB 保护）';
+      var l = document.getElementById('zipList'); l.innerHTML='';
+      d.entries.forEach(function(e){ var r=document.createElement('div'); r.className='zip-row'; r.innerHTML='<span>'+esc(e.name)+'</span><span style="color:var(--muted)">'+esc(e.size)+' B</span>'; l.appendChild(r); });
+    } catch(e){ toast(e.message); }
+    finally { if (btn) btn.disabled = false; }
+  };
+  window.runTests = async function(btn){
+    if (btn) btn.disabled = true;
+    document.getElementById('testSummary').textContent='运行中...';
+    try {
+      var d = await api('/api/tests/run', { method:'POST' });
+      rawTestOutput = d.output || '';
+      document.getElementById('testLog').textContent = rawTestOutput;
+      var g = document.getElementById('testGrid'); g.innerHTML='';
+      var pass=0, fail=0;
+      rawTestOutput.split('\n').forEach(function(ln){
+        var mp = ln.match(/\[PASS\]\s+(.+)/);
+        var mf = ln.match(/\[FAIL\]\s+(.+)/);
+        if (mp) { pass++; var it=document.createElement('div'); it.className='test-item'; it.innerHTML='<span class="dot ok"></span><span>'+esc(mp[1].trim())+'</span>'; g.appendChild(it); }
+        else if (mf) { fail++; var it2=document.createElement('div'); it2.className='test-item'; it2.innerHTML='<span class="dot bad"></span><span>'+esc(mf[1].trim())+'</span>'; g.appendChild(it2); }
+      });
+      document.getElementById('testSummary').textContent = '通过 ' + pass + ' · 失败 ' + fail + ' · exit=' + d.exit_code;
+    } catch(e){ document.getElementById('testSummary').textContent='失败: '+e.message; }
+    finally { if (btn) btn.disabled = false; }
+  };
+  window.openWebUi = function(){
+    var port = 19381;
+    for (var i = 0; i < lastFportRules.length; i++) {
+      if (lastFportRules[i].remote === 'tcp:19381') {
+        var m = String(lastFportRules[i].local || '').match(/^tcp:(\d+)$/);
+        if (m) { port = Number(m[1]); break; }
+      }
+    }
+    api('/api/open?target=webui&port=' + encodeURIComponent(String(port)), { method:'POST' }).catch(function(e){ toast(e.message); });
+  };
+  window.openTarget = function(t){ api('/api/open?target='+encodeURIComponent(t),{method:'POST'}).catch(function(e){ toast(e.message); }); };
+
+  window.renderColoredBuildLog(document.getElementById('buildLog'), rawBuildOutput);
+  window.loadEnv();
+})();
+</script>
+</body>
+</html>

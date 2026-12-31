@@ -1,0 +1,1541 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1" />
+<title>ohos-ai-kit</title>
+<style>
+  /* Unified Inset Shell — Light (Titanium Silver Shell + Single Crisp Sheet) */
+  :root,
+  [data-theme="light"] {
+    --shell: #F1F1F3;
+    --sheet: #FFFFFF;
+    --sheet-shadow: 0 0 0 1px rgba(0,0,0,0.065), 0 1px 3px rgba(0,0,0,0.03);
+    --term: #F8F8FA;
+    --hair: rgba(0,0,0,0.055);
+    --hair-mid: rgba(0,0,0,0.085);
+    --ink: #17171A;
+    --ink-2: #52525B;
+    --muted: #8A8A93;
+    --muted-2: #B0B0B8;
+    --nav-on: rgba(0,0,0,0.06);
+    --row-sel: #F4F4F6;
+    --ctrl-sunken: rgba(0,0,0,0.04);
+    --ctrl-bg: #FFFFFF;
+    --ctrl-line: rgba(0,0,0,0.10);
+    --pri-bg: #18181B;
+    --pri-hover: #2A2A2F;
+    --pri-ink: #FFFFFF;
+    --ok-dot: #1F9453;
+    --ok-txt: #1D8249;
+    --warn: #B45309;
+    --warn-soft: #FFFBEB;
+    --bad: #DC2626;
+    --bad-soft: #FEF2F2;
+    --rx: #2563EB;
+    --ro: #A1A1AA;
+    --ln: #B4B4BC;
+    --ts: #95959F;
+    --lvl: #6E6E78;
+    --bar: rgba(0,0,0,0.14);
+    --bar-last: #18181B;
+    --well: #F3F3F5;
+    --sb-thumb: rgba(0,0,0,0.14);
+    --sb-thumb-hover: rgba(0,0,0,0.28);
+    --mono: "Cascadia Mono","SF Mono","JetBrains Mono",Consolas,ui-monospace,monospace;
+    --sans: "Segoe UI Variable Text","Segoe UI","PingFang SC","Noto Sans SC","HarmonyOS Sans SC","Microsoft YaHei UI",system-ui,sans-serif;
+  }
+
+  /* Unified Inset Shell — Dark (Obsidian Shell + Deep Charcoal Sheet) */
+  [data-theme="dark"] {
+    --shell: #0F0F11;
+    --sheet: #161619;
+    --sheet-shadow: 0 0 0 1px rgba(255,255,255,0.075), inset 0 1px 0 rgba(255,255,255,0.04);
+    --term: #111114;
+    --hair: rgba(255,255,255,0.052);
+    --hair-mid: rgba(255,255,255,0.075);
+    --ink: #F2F2F4;
+    --ink-2: #9E9EA7;
+    --muted: #6C6C75;
+    --muted-2: #4A4A52;
+    --nav-on: rgba(255,255,255,0.075);
+    --row-sel: rgba(255,255,255,0.055);
+    --ctrl-sunken: rgba(255,255,255,0.05);
+    --ctrl-bg: rgba(255,255,255,0.05);
+    --ctrl-line: rgba(255,255,255,0.11);
+    --pri-bg: #F2F2F4;
+    --pri-hover: #E0E0E5;
+    --pri-ink: #111113;
+    --ok-dot: #34B76B;
+    --ok-txt: #52C482;
+    --warn: #F59E0B;
+    --warn-soft: rgba(245,158,11,0.12);
+    --bad: #F87171;
+    --bad-soft: rgba(248,113,113,0.12);
+    --rx: #60A5FA;
+    --ro: #6B7280;
+    --ln: #4B4B54;
+    --ts: #5D5D67;
+    --lvl: #7E7E89;
+    --bar: rgba(255,255,255,0.16);
+    --bar-last: #F2F2F4;
+    --well: rgba(255,255,255,0.06);
+    --sb-thumb: rgba(255,255,255,0.14);
+    --sb-thumb-hover: rgba(255,255,255,0.28);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; scrollbar-width: thin; scrollbar-color: var(--sb-thumb) transparent; }
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--sb-thumb); border-radius: 99px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--sb-thumb-hover); }
+
+  html, body {
+    height: 100%; background: var(--shell); color: var(--ink);
+    font-family: var(--sans); font-size: 13px; line-height: 1.45;
+    -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+    font-variant-numeric: tabular-nums;
+  }
+  .mono { font-family: var(--mono); }
+
+  .shell { width: 100%; height: 100vh; display: flex; flex-direction: column; background: var(--shell); overflow: hidden; }
+
+  /* Integrated 44px shell topbar — zero border lines */
+  .topbar {
+    height: 44px; flex-shrink: 0; display: flex; align-items: center; padding: 0 12px 0 16px;
+  }
+  .tb-brand { width: 184px; flex-shrink: 0; display: flex; align-items: center; gap: 9px; }
+  .bico { width: 21px; height: 21px; border-radius: 5px; overflow: hidden; display: flex; flex-shrink: 0; }
+  .bname { font-size: 13.5px; font-weight: 600; letter-spacing: -0.015em; color: var(--ink); }
+
+  .tb-main {
+    flex: 1; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; padding-left: 2px; min-width: 0;
+  }
+  .crumb { font-size: 12.5px; color: var(--muted); display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .crumb .cur { color: var(--ink); font-weight: 500; font-family: var(--mono); font-size: 12px; }
+  .crumb .sl { color: var(--muted-2); }
+
+  .cmdbar {
+    height: 26px; width: 268px; border-radius: 6px; border: none;
+    background: var(--ctrl-sunken); display: flex; align-items: center; justify-content: space-between;
+    padding: 0 6px 0 9px; font-family: var(--sans); font-size: 12px; color: var(--muted);
+    cursor: pointer; transition: background 0.12s, color 0.12s;
+  }
+  .cmdbar:hover { color: var(--ink-2); }
+  .cmdbar-l { display: inline-flex; align-items: center; gap: 7px; }
+  .cmdbar svg { width: 12px; height: 12px; opacity: 0.72; }
+  .kbd {
+    font-family: var(--mono); font-size: 10px; color: var(--muted);
+    background: var(--ctrl-bg); border: 1px solid var(--hair-mid); border-radius: 3.5px;
+    padding: 0 4.5px; line-height: 1.5;
+  }
+
+  .tb-r { display: flex; align-items: center; justify-content: flex-end; gap: 4px; }
+  .ibtn {
+    width: 26px; height: 26px; border-radius: 6px; border: none; background: transparent;
+    color: var(--ink-2); display: inline-flex; align-items: center; justify-content: center;
+    cursor: pointer; flex-shrink: 0; transition: background 0.12s, color 0.12s;
+  }
+  .ibtn:hover { background: var(--nav-on); color: var(--ink); }
+  .ibtn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .ibtn svg { width: 14px; height: 14px; }
+
+  /* Middle shell row: quiet sidebar + ONE inset precision sheet */
+  .middle { flex: 1; min-height: 0; display: flex; }
+
+  .sidebar {
+    width: 200px; flex-shrink: 0; padding: 10px 10px 6px 12px;
+    display: flex; flex-direction: column;
+  }
+  .ngrp { margin-bottom: 18px; }
+  .nhd { font-size: 11px; font-weight: 500; color: var(--muted); padding: 0 9px 6px; letter-spacing: 0.02em; user-select: none; }
+  .nit {
+    display: flex; align-items: center; justify-content: space-between; width: 100%;
+    height: 30px; padding: 0 9px; border-radius: 6px; border: none; background: transparent;
+    font-family: var(--sans); font-size: 12.8px; color: var(--ink-2); margin-bottom: 1px;
+    cursor: pointer; text-align: left; transition: background 0.1s, color 0.1s;
+  }
+  .nit:hover { background: var(--ctrl-sunken); color: var(--ink); }
+  .nit-l { display: inline-flex; align-items: center; gap: 9px; }
+  .nit svg { width: 14px; height: 14px; opacity: 0.72; flex-shrink: 0; }
+  .nit.active { background: var(--nav-on); color: var(--ink); font-weight: 500; }
+  .nit.active svg { opacity: 1; }
+  .ncnt { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+
+  .sfoot { margin-top: auto; padding: 0 2px 4px; display: flex; flex-direction: column; gap: 4px; }
+  .conn-btn {
+    display: flex; align-items: center; gap: 7px; width: 100%; height: 28px;
+    padding: 0 8px; border-radius: 6px; border: none; background: transparent;
+    font-family: var(--mono); font-size: 11.5px; color: var(--ink-2);
+    cursor: pointer; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .conn-btn:hover { background: var(--ctrl-sunken); color: var(--ink); }
+  .conn-btn.bad { color: var(--bad); }
+
+  /* Clean 6px solid status dot (zero ring / halo) */
+  .dot { width: 6px; height: 6px; border-radius: 50%; display: inline-block; flex-shrink: 0; background: var(--muted-2); }
+  .dot.ok { background: var(--ok-dot); }
+  .dot.warn { background: var(--warn); }
+  .dot.bad { background: var(--bad); }
+
+  /* THE SINGLE unified inset precision sheet */
+  .sheet {
+    flex: 1; min-width: 0; margin: 0 10px 0 0;
+    background: var(--sheet); border-radius: 10px;
+    box-shadow: var(--sheet-shadow);
+    display: flex; overflow: hidden;
+  }
+  .view { display: none; flex: 1; min-width: 0; min-height: 0; }
+  .view.active { display: flex; }
+
+  /* Left main column inside sheet */
+  .main-col { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+
+  /* Quiet 44px subheader inside sheet */
+  .subhead {
+    height: 44px; flex-shrink: 0; padding: 0 20px;
+    border-bottom: 1px solid var(--hair);
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .tabs { display: flex; align-items: stretch; gap: 18px; height: 100%; }
+  .tab {
+    display: inline-flex; align-items: center; gap: 5px; height: 100%;
+    border: none; background: transparent; font-family: var(--sans);
+    font-size: 12.5px; color: var(--muted); border-bottom: 1.5px solid transparent;
+    margin-bottom: -1px; cursor: pointer; white-space: nowrap; transition: color 0.1s;
+  }
+  .tab:hover { color: var(--ink-2); }
+  .tab.on { color: var(--ink); font-weight: 500; border-bottom-color: var(--ink); }
+  .tab .cnt { font-family: var(--mono); font-size: 11px; color: var(--muted-2); }
+  .tab.on .cnt { color: var(--muted); }
+
+  .head-title { font-size: 13.5px; font-weight: 600; color: var(--ink); }
+  .head-sub { font-size: 12px; color: var(--muted); margin-left: 8px; }
+  .head-acts { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+  .btn-pri {
+    height: 26px; padding: 0 11px; border-radius: 6px; border: none;
+    background: var(--pri-bg); color: var(--pri-ink); font-family: var(--sans);
+    font-size: 12px; font-weight: 500; display: inline-flex; align-items: center;
+    cursor: pointer; white-space: nowrap; transition: background 0.1s;
+  }
+  .btn-pri:hover:not(:disabled) { background: var(--pri-hover); }
+  .btn-pri:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  .btn-quiet {
+    height: 26px; padding: 0 9px; border-radius: 6px; border: none; background: transparent;
+    color: var(--ink-2); font-family: var(--sans); font-size: 12px; font-weight: 500;
+    display: inline-flex; align-items: center; cursor: pointer; white-space: nowrap;
+  }
+  .btn-quiet:hover:not(:disabled) { background: var(--ctrl-sunken); color: var(--ink); }
+  .btn-quiet:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  .btn-line {
+    height: 27px; padding: 0 11px; border-radius: 6px; border: 1px solid var(--ctrl-line);
+    background: var(--ctrl-bg); color: var(--ink); font-family: var(--sans);
+    font-size: 12px; font-weight: 500; display: inline-flex; align-items: center; justify-content: center;
+    cursor: pointer; white-space: nowrap; transition: background 0.1s;
+  }
+  .btn-line:hover:not(:disabled) { background: var(--row-sel); }
+  .btn-line:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  /* Breathable 42px list rows — no zebra, no header borders */
+  .list-pane { flex: 0 0 258px; padding: 4px 10px 2px; display: flex; flex-direction: column; overflow-y: auto; }
+  .litem {
+    height: 42px; flex-shrink: 0; padding: 0 12px; border-radius: 7px; border: none; background: transparent;
+    width: 100%; text-align: left; font-family: var(--sans);
+    display: grid; grid-template-columns: 192px 1fr 74px 118px 72px;
+    align-items: center; gap: 10px; border-bottom: 1px solid var(--hair);
+    cursor: pointer; transition: background 0.08s;
+  }
+  .litem:last-child { border-bottom: none; }
+  .litem:hover:not(.sel) { background: var(--term); }
+  .litem.sel { background: var(--row-sel); border-bottom-color: transparent; }
+  .lname {
+    font-family: var(--mono); font-size: 12.5px; font-weight: 500; color: var(--ink);
+    display: inline-flex; align-items: center; gap: 9px; white-space: nowrap; overflow: hidden;
+  }
+  .lname svg { width: 13.5px; height: 13.5px; color: var(--muted); flex-shrink: 0; }
+  .litem.sel .lname svg { color: var(--ink); }
+  .ldesc { font-size: 12.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .lsize { text-align: right; font-family: var(--mono); font-size: 11.8px; color: var(--muted); }
+  .lmode { text-align: right; font-family: var(--mono); font-size: 11.8px; color: var(--ink-2); white-space: nowrap; }
+  .lstat { display: inline-flex; align-items: center; justify-content: flex-end; gap: 6px; font-size: 12px; color: var(--ink-2); white-space: nowrap; }
+  .litem.sel .lstat { color: var(--ink); font-weight: 500; }
+
+  /* Quiet docked console area */
+  .term-pane {
+    flex: 1; min-height: 0; background: var(--term);
+    border-top: 1px solid var(--hair-mid);
+    display: flex; flex-direction: column;
+  }
+  .tbar {
+    height: 36px; flex-shrink: 0; padding: 0 20px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .ttabs { display: flex; align-items: center; gap: 16px; }
+  .ttab {
+    border: none; background: transparent; cursor: pointer; padding: 0;
+    font-family: var(--mono); font-size: 11.8px; color: var(--muted);
+  }
+  .ttab.txt { font-family: var(--sans); font-size: 12px; }
+  .ttab:hover { color: var(--ink-2); }
+  .ttab.on { color: var(--ink); font-weight: 500; }
+  .tacts { display: flex; align-items: center; gap: 14px; font-size: 11.8px; color: var(--muted); }
+  .tact { border: none; background: transparent; font-family: var(--sans); font-size: 11.8px; color: var(--muted); cursor: pointer; padding: 0; display: inline-flex; align-items: center; gap: 5px; }
+  .tact:hover { color: var(--ink); }
+  .tact.on { color: var(--ink-2); }
+
+  .log-wrap { flex: 1; min-height: 0; overflow: auto; padding: 2px 18px 8px; }
+  .lrow {
+    display: grid; grid-template-columns: 28px 1fr; align-items: baseline;
+    font-family: var(--mono); font-size: 11.8px; line-height: 1.84;
+  }
+  .ln { color: var(--ln); font-size: 11px; user-select: none; }
+  .ltxt { color: var(--ink); white-space: pre-wrap; word-break: break-word; }
+  .ts { color: var(--ts); }
+  .lv { color: var(--lvl); }
+  .lv-ok { color: var(--ok-txt); font-weight: 500; }
+  .lv-warn { color: var(--warn); font-weight: 500; }
+  .lv-err { color: var(--bad); font-weight: 500; }
+
+  .raw-pre {
+    flex: 1; min-height: 0; overflow: auto; padding: 4px 20px 10px;
+    font-family: var(--mono); font-size: 11.8px; line-height: 1.75; color: var(--ink);
+    white-space: pre-wrap; word-break: break-word;
+  }
+
+  /* Single-line docked command prompt */
+  .prompt {
+    height: 38px; flex-shrink: 0; padding: 0 20px;
+    border-top: 1px solid var(--hair);
+    display: flex; align-items: center; gap: 9px;
+  }
+  .psym { font-family: var(--mono); font-size: 12px; color: var(--ink); font-weight: 600; flex-shrink: 0; }
+  .pinput {
+    flex: 1; min-width: 0; border: none; background: transparent; outline: none;
+    font-family: var(--mono); font-size: 12px; color: var(--ink);
+  }
+  .pinput::placeholder { color: var(--muted); }
+  .phint { font-family: var(--mono); font-size: 11px; color: var(--muted); white-space: nowrap; }
+
+  /* Right 288px Inspector — one hairline divider, 22px breathable spacing */
+  .inspector {
+    width: 288px; flex-shrink: 0; border-left: 1px solid var(--hair-mid);
+    padding: 20px 22px; display: flex; flex-direction: column; gap: 22px;
+    background: var(--sheet); overflow-y: auto;
+  }
+  .id-block { display: flex; flex-direction: column; gap: 14px; }
+  .id-row { display: flex; align-items: center; gap: 11px; }
+  .id-ico {
+    width: 34px; height: 34px; border-radius: 8px; background: var(--well);
+    display: flex; align-items: center; justify-content: center; color: var(--ink); flex-shrink: 0;
+  }
+  .id-ico svg { width: 16px; height: 16px; }
+  .id-name { font-family: var(--mono); font-size: 13px; font-weight: 600; color: var(--ink); line-height: 1.25; }
+  .id-sub { font-size: 11.5px; color: var(--muted); font-family: var(--mono); margin-top: 2px; }
+  .id-btns { display: flex; align-items: center; gap: 8px; }
+  .id-btns .btn-line { flex: 1; }
+
+  .sec { display: flex; flex-direction: column; gap: 7px; }
+  .sec-t { font-size: 11.5px; font-weight: 500; color: var(--muted); }
+  .kv { display: flex; justify-content: space-between; align-items: center; font-size: 12.2px; padding: 2px 0; gap: 8px; }
+  .kv .k { color: var(--muted); }
+  .kv .v { color: var(--ink); font-family: var(--mono); font-size: 11.8px; text-align: right; }
+  .kv .v.txt { font-family: var(--sans); font-size: 12.2px; }
+  .kv .v.ok { color: var(--ok-txt); }
+  .kv .v.warn { color: var(--warn); }
+  .kv .v.bad { color: var(--bad); }
+
+  /* 20 precision neutral micro bars */
+  .lat-num { display: flex; align-items: baseline; gap: 4px; margin-bottom: 4px; }
+  .lat-v { font-family: var(--mono); font-size: 26px; font-weight: 500; letter-spacing: -0.03em; color: var(--ink); line-height: 1.05; }
+  .lat-u { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+  .mbars { display: flex; align-items: flex-end; justify-content: space-between; height: 28px; padding-top: 2px; }
+  .mbar { width: 3px; border-radius: 1.5px; background: var(--bar); }
+  .mbar.last { background: var(--bar-last); }
+  .lat-foot { font-family: var(--mono); font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  .sum-lines { font-family: var(--mono); font-size: 11.8px; color: var(--ink-2); line-height: 1.75; }
+
+  .wl-flow { display: flex; flex-wrap: wrap; gap: 6px 13px; }
+  .wl-btn {
+    border: none; background: transparent; padding: 0; cursor: pointer;
+    font-family: var(--mono); font-size: 12px; color: var(--ink-2); line-height: 1.6;
+  }
+  .wl-btn:hover { color: var(--ink); text-decoration: underline; }
+  .wl-btn.hi { color: var(--ink); font-weight: 500; }
+
+  /* Sub-views inside the single sheet */
+  .page-scroll { flex: 1; min-height: 0; overflow: auto; padding: 18px 22px 24px; display: flex; flex-direction: column; gap: 16px; }
+  .input, textarea.input {
+    background: var(--term); border: 1px solid var(--ctrl-line); border-radius: 6px; color: var(--ink);
+    font-family: var(--mono); font-size: 12px; padding: 6px 10px; height: 30px; outline: none;
+  }
+  textarea.input { height: auto; line-height: 1.55; padding: 8px 10px; resize: vertical; }
+  .input:focus { border-color: var(--ink-2); }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .grow { flex: 1; min-width: 190px; }
+  .err-banner {
+    display: none; padding: 8px 12px; border-radius: 6px; background: var(--bad-soft);
+    color: var(--bad); font-family: var(--mono); font-size: 12px;
+  }
+  .err-banner.show { display: block; }
+  .preset-links { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--muted); }
+  .preset-link {
+    background: none; border: none; padding: 0; color: var(--ink-2);
+    font-family: var(--mono); font-size: 12px; cursor: pointer;
+    border-bottom: 1px dashed var(--muted-2); line-height: 1.3;
+  }
+  .preset-link:hover { color: var(--ink); border-bottom-color: var(--ink); }
+
+  /* ELF Auditor (clean flat rows inside sheet) */
+  .audit-summary {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+    padding-bottom: 10px; border-bottom: 1px solid var(--hair);
+  }
+  .audit-counts { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--ink-2); flex-wrap: wrap; }
+  .audit-counts strong { font-family: var(--mono); color: var(--ink); font-weight: 600; }
+  .audit-counts .c-ok strong { color: var(--ok-txt); }
+  .audit-counts .c-warn strong { color: var(--warn); }
+  .audit-counts .c-bad strong { color: var(--bad); }
+  .seg-legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; color: var(--muted); }
+  .sw { display: inline-block; width: 6.5px; height: 6.5px; border-radius: 50%; margin-right: 5px; vertical-align: middle; }
+  .sum-bar { height: 4px; width: 100%; display: flex; background: var(--hair); border-radius: 99px; overflow: hidden; }
+
+  .elf-list { display: flex; flex-direction: column; }
+  .elf-item { padding: 15px 0; border-bottom: 1px solid var(--hair); display: flex; flex-direction: column; gap: 10px; }
+  .elf-item:last-child { border-bottom: none; }
+  .elf-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .elf-file { font-family: var(--mono); font-size: 12.5px; font-weight: 500; color: var(--ink); display: flex; align-items: center; gap: 9px; word-break: break-all; }
+  .elf-meta { font-family: var(--mono); font-size: 11.8px; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+  .elf-meta .ok-t { color: var(--ok-txt); }
+  .elf-meta .warn-t { color: var(--warn); }
+  .seg-bar { height: 7px; border-radius: 99px; background: var(--well); overflow: hidden; display: flex; gap: 2px; }
+  .seg { height: 100%; border-radius: 99px; min-width: 12px; }
+  .seg.rx { background: var(--rx); }
+  .seg.rw { background: var(--ok-dot); }
+  .seg.ro { background: var(--ro); }
+  .seg.rwx { background: var(--bad); }
+  .check-inline { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
+  .check-inline .ok-mark { margin-right: 2px; opacity: 0.7; }
+  .check-inline .issue-warn { color: var(--warn); background: var(--warn-soft); padding: 1px 6px; border-radius: 4px; font-weight: 500; }
+  .check-inline .issue-bad { color: var(--bad); background: var(--bad-soft); padding: 1px 6px; border-radius: 4px; font-weight: 500; }
+  .empty-state { padding: 32px 16px; text-align: center; color: var(--muted); font-size: 12.5px; }
+
+  /* Terminal box in sub-views */
+  pre.term {
+    background: var(--term); color: var(--ink); font-family: var(--mono); font-size: 12px;
+    line-height: 1.72; padding: 13px 15px; border-radius: 7px; border: 1px solid var(--hair-mid);
+    overflow: auto; max-height: 360px; white-space: pre-wrap; word-break: break-word;
+  }
+  .opt-check { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--ink-2); cursor: pointer; user-select: none; }
+  .kpi-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; padding: 14px 0; border-top: 1px solid var(--hair); border-bottom: 1px solid var(--hair); }
+  .kpi-k { font-family: var(--mono); font-size: 11.5px; color: var(--muted); margin-bottom: 4px; }
+  .kpi-v { font-size: 13.5px; font-weight: 600; color: var(--ink); display: inline-flex; align-items: center; gap: 7px; }
+  .kpi-v.ok { color: var(--ok-txt); }
+  .kpi-v.warn { color: var(--warn); }
+  .kpi-v.bad { color: var(--bad); }
+
+  .exec-split { flex: 1; min-height: 0; display: flex; }
+  .exec-hist { width: 256px; flex-shrink: 0; border-left: 1px solid var(--hair-mid); padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; overflow: auto; }
+  .hist-item {
+    display: flex; justify-content: space-between; align-items: center; padding: 7px 9px; border-radius: 6px;
+    background: var(--term); cursor: pointer; font-family: var(--mono); font-size: 11.8px; gap: 8px; color: var(--ink-2); border: none; width: 100%; text-align: left;
+  }
+  .hist-item:hover { background: var(--row-sel); color: var(--ink); }
+  .hist-code { font-size: 11px; font-weight: 600; }
+  .hist-code.ok { color: var(--ok-txt); }
+  .hist-code.bad { color: var(--bad); }
+
+  .health-bar { height: 5px; border-radius: 99px; background: var(--well); overflow: hidden; }
+  .health-fill { height: 100%; background: var(--ok-dot); border-radius: 99px; transition: width 0.25s; }
+  .check-list { display: flex; flex-direction: column; }
+  .check-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--hair); font-family: var(--mono); font-size: 12px; color: var(--ink-2); }
+  .check-row:last-child { border-bottom: none; }
+  .check-tag { min-width: 40px; font-weight: 600; font-size: 11.5px; }
+  .check-tag.ok { color: var(--ok-txt); }
+  .check-tag.warn { color: var(--warn); }
+  .check-tag.bad { color: var(--bad); }
+
+  /* Invisible 26px bottom shell status bar — NO border line */
+  .footbar {
+    height: 26px; flex-shrink: 0; padding: 0 16px 0 212px;
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 11.5px; color: var(--muted);
+  }
+  .fb-g { display: inline-flex; align-items: center; gap: 8px; }
+  .fb-m { font-family: var(--mono); font-size: 11px; }
+  .fb-dot { width: 5.5px; height: 5.5px; border-radius: 50%; background: var(--ok-dot); display: inline-block; }
+  .fb-dot.warn { background: var(--warn); }
+  .fb-sep { color: var(--muted-2); }
+
+  /* Modals & Toast */
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.34); backdrop-filter: blur(4px);
+    display: none; align-items: flex-start; justify-content: center; padding-top: 13vh; z-index: 99;
+  }
+  [data-theme="dark"] .modal-bg { background: rgba(0,0,0,0.56); }
+  .modal-bg.open { display: flex; }
+  .modal {
+    width: min(460px, 92vw); background: var(--sheet); border-radius: 10px;
+    box-shadow: 0 24px 64px rgba(0,0,0,0.22), 0 0 0 1px var(--hair-mid); overflow: hidden;
+  }
+  .modal-head {
+    padding: 12px 16px; border-bottom: 1px solid var(--hair); display: flex;
+    justify-content: space-between; align-items: center; font-size: 13px; font-weight: 600;
+  }
+  .modal-body { padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+  .palette-item {
+    display: flex; justify-content: space-between; align-items: center; padding: 8px 10px;
+    cursor: pointer; font-size: 12.5px; color: var(--ink-2); border-radius: 6px;
+  }
+  .palette-item:hover, .palette-item.kb-sel { background: var(--row-sel); color: var(--ink); }
+
+  .toast {
+    position: fixed; right: 20px; bottom: 34px; background: var(--pri-bg); color: var(--pri-ink);
+    padding: 7px 13px; border-radius: 7px; font-size: 12px; font-weight: 500;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.18); opacity: 0; transform: translateY(6px);
+    transition: all 0.14s; pointer-events: none; z-index: 120;
+  }
+  .toast.show { opacity: 1; transform: none; }
+
+  /* Mobile / narrow portrait tablet */
+  .mob-nav { display: none; }
+  @media (max-width: 980px) {
+    .inspector, .exec-hist { display: none; }
+    .footbar { padding: 0 14px; }
+    .cmdbar { width: 190px; }
+  }
+  @media (max-width: 760px) {
+    .sidebar, .tb-main .crumb, .cmdbar, .footbar { display: none; }
+    .tb-brand { width: auto; }
+    .tb-main { grid-template-columns: 1fr; }
+    .sheet { margin: 0 8px 60px 8px; }
+    .litem { grid-template-columns: 1fr auto; }
+    .ldesc, .lsize, .lmode { display: none; }
+    .kpi-row { grid-template-columns: 1fr; gap: 10px; }
+    .mob-nav {
+      display: flex; position: fixed; bottom: 0; left: 0; right: 0; height: 54px;
+      background: var(--shell); border-top: 1px solid var(--hair-mid);
+      z-index: 30; justify-content: space-around; align-items: stretch;
+    }
+    .mob-btn {
+      background: none; border: none; color: var(--muted); flex: 1;
+      display: flex; flex-direction: column; justify-content: center; align-items: center;
+      gap: 2px; font-size: 11px; cursor: pointer;
+    }
+    .mob-btn.active { color: var(--ink); font-weight: 600; }
+    .mob-btn svg { width: 16px; height: 16px; }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="topbar">
+    <div class="tb-brand">
+      <div class="bico" aria-hidden="true">
+        <svg width="21" height="21" viewBox="0 0 28 28" fill="none">
+          <rect width="28" height="28" rx="6" fill="#EFEFF1"/>
+          <rect x="4.5" y="4.5" width="19" height="19" rx="4.5" fill="#17181C"/>
+          <path d="M9.6 11.2L13 14L9.6 16.8" stroke="#F4F5F7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+          <line x1="14.6" y1="16.8" x2="18.2" y2="16.8" stroke="#F4F5F7" stroke-width="1.9" stroke-linecap="round"/>
+          <circle cx="24" cy="4" r="1.45" fill="#16A34A"/>
+        </svg>
+      </div>
+      <span class="bname">ohos-ai-kit</span>
+    </div>
+    <div class="tb-main">
+      <div class="crumb"><span id="crumbSec">总览</span><span class="sl">/</span><span id="crumbItem" class="cur">ohos-cli-bridge</span></div>
+      <button class="cmdbar" onclick="openPalette()">
+        <span class="cmdbar-l">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <span>搜索或运行指令...</span>
+        </span>
+        <span class="kbd">Ctrl K</span>
+      </button>
+      <div class="tb-r">
+        <button id="btnRefresh" class="ibtn" title="刷新状态" onclick="refreshStatus(this)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+        </button>
+        <button class="ibtn" title="切换浅色 / 深色" onclick="toggleTheme()">
+          <svg id="themeIcon" class="theme-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="middle">
+    <aside class="sidebar">
+      <nav class="nav-group" aria-label="主导航">
+        <div class="ngrp">
+          <div class="nhd">桥接</div>
+          <button class="nit active" data-tab="overview">
+            <span class="nit-l"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="9" y1="10" x2="9" y2="21"/></svg><span>总览</span></span>
+            <span id="navCntAll" class="ncnt">6</span>
+          </button>
+          <button class="nit" data-tab="exec">
+            <span class="nit-l"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg><span>命令运行台</span></span>
+          </button>
+        </div>
+
+        <div class="ngrp">
+          <div class="nhd">诊断</div>
+          <button class="nit" data-tab="audit">
+            <span class="nit-l"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg><span>ELF 体检</span></span>
+          </button>
+          <button class="nit" data-tab="sigsys">
+            <span class="nit-l"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>SIGSYS 防护</span></span>
+          </button>
+          <button class="nit" data-tab="report">
+            <span class="nit-l"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg><span>环境诊断</span></span>
+          </button>
+        </div>
+      </nav>
+
+      <div class="sfoot">
+        <button id="connPill" class="conn-btn" onclick="openTokenModal()" title="配置访问令牌">
+          <span id="connLed" class="dot"></span><span id="connLabel">127.0.0.1</span>
+        </button>
+      </div>
+    </aside>
+
+    <main class="sheet">
+      <!-- 1. Overview -->
+      <section id="tab-overview" class="view active">
+        <div class="main-col">
+          <div class="subhead">
+            <div class="tabs">
+              <button class="tab on" data-filter="all" onclick="setCompFilter('all')">全部 <span id="fcAll" class="cnt">6</span></button>
+              <button class="tab" data-filter="running" onclick="setCompFilter('running')">运行中 <span id="fcRun" class="cnt">2</span></button>
+              <button class="tab" data-filter="diag" onclick="setCompFilter('diag')">诊断 <span id="fcDiag" class="cnt">4</span></button>
+            </div>
+            <div class="head-acts">
+              <button id="btnStop" class="btn-quiet" onclick="bridgeAction('stop', false, this)">停止</button>
+              <button id="btnStartSig" class="btn-pri" onclick="bridgeAction('start', true, this)">启动 (SIGSYS)</button>
+            </div>
+          </div>
+
+          <div id="toolMatrix" class="list-pane"></div>
+
+          <div class="term-pane">
+            <div class="tbar">
+              <div class="ttabs">
+                <button id="logTabBridge" class="ttab on" onclick="switchLogKind('bridge')">bridge.log</button>
+                <button id="logTabUi" class="ttab" onclick="switchLogKind('ui')">ui-server.log</button>
+                <button id="logTabTerm" class="ttab txt" onclick="switchConsoleTab('term')">终端输出</button>
+                <button id="logTabJson" class="ttab txt" onclick="switchConsoleTab('json')">原始 JSON</button>
+              </div>
+              <div class="tacts">
+                <button id="btnAutoRefresh" class="tact" onclick="toggleAutoRefresh()" title="每 5 秒自动刷新"><span id="autoDot" class="dot" style="width:5px;height:5px"></span><span id="autoTxt">自动跟随</span></button>
+                <button class="tact" onclick="copyActiveConsole()">复制</button>
+                <button class="tact" onclick="clearActiveConsole()">清空</button>
+              </div>
+            </div>
+
+            <div id="logDetails" class="log-wrap">
+              <div id="logOut"></div>
+            </div>
+            <pre id="quickTermOut" class="raw-pre" style="display:none">$ 在下方输入白名单命令并回车执行。</pre>
+            <pre id="rawStatus" class="raw-pre" style="display:none">{}</pre>
+
+            <form class="prompt" onsubmit="event.preventDefault();runPromptCmd()">
+              <span class="psym">$</span>
+              <input id="promptInput" class="pinput" placeholder="输入白名单命令，如 __ping 或 ohos-elf-audit --dir ~/.local/bin" autocomplete="off" />
+              <span class="phint">↵ 执行</span>
+            </form>
+          </div>
+        </div>
+
+        <aside class="inspector">
+          <div class="id-block">
+            <div class="id-row">
+              <div id="inspIco" class="id-ico"></div>
+              <div style="min-width:0">
+                <div id="inspName" class="id-name">ohos-cli-bridge</div>
+                <div id="inspSub" class="id-sub">aarch64 · 自签 ELF64</div>
+              </div>
+            </div>
+            <div class="id-btns">
+              <button id="btnInspPrimary" class="btn-line" onclick="bridgeAction('restart', true, this)">重启</button>
+              <button class="btn-line" onclick="window.switchTab('audit');window.quickAudit('~/.local/bin')">ELF 体检</button>
+            </div>
+          </div>
+
+          <div class="sec">
+            <div id="inspSecTitle" class="sec-t">核心参数</div>
+            <div class="kv"><span class="k">PID</span><span id="kpiPid" class="v">-</span></div>
+            <div class="kv"><span class="k">监听地址</span><span id="heroEndpoint" class="v">127.0.0.1:19380</span></div>
+            <div class="kv"><span class="k">SIGSYS</span><span id="kpiSigsys" class="v txt ok">待探测</span></div>
+            <div class="kv"><span class="k">TMPDIR</span><span id="kpiTmp" class="v">/data/local/tmp</span></div>
+          </div>
+
+          <div class="sec">
+            <div class="sec-t">回环延迟</div>
+            <div class="lat-num"><span id="kpiRtt" class="lat-v">--</span><span id="kpiRttUnit" class="lat-u">ms</span></div>
+            <div id="rttBars" class="mbars"></div>
+            <div id="rttFoot" class="lat-foot">等待采样</div>
+          </div>
+
+          <div class="sec">
+            <div class="sec-t">ELF 体检摘要</div>
+            <div id="inspElf" class="sum-lines">PT_LOAD 3 段 · 4K 对齐<br>RWX 正常 · codesign 已签</div>
+          </div>
+
+          <div class="sec">
+            <div class="sec-t">白名单命令</div>
+            <div id="allowChips" class="wl-flow"></div>
+          </div>
+        </aside>
+      </section>
+
+      <!-- 2. Console -->
+      <section id="tab-exec" class="view">
+        <div class="exec-split">
+          <div class="main-col">
+            <div class="subhead">
+              <div><span class="head-title">命令运行台</span><span class="head-sub">白名单安全执行 · Ctrl+Enter</span></div>
+              <div class="head-acts">
+                <span id="execMeta" class="mono" style="font-size:11.5px;color:var(--ok-txt);display:none">exit=0</span>
+                <button class="btn-quiet" onclick="copyText(document.getElementById('execOut').textContent)">复制</button>
+                <button class="btn-quiet" onclick="clearExecOut()">清屏</button>
+              </div>
+            </div>
+            <div class="page-scroll">
+              <div class="wl-flow">
+                <button class="wl-btn hi" onclick="quickExec('__ping')">__ping</button>
+                <button class="wl-btn hi" onclick="quickExec('__info')">__info</button>
+                <button class="wl-btn" onclick="fillExec('agy','--version')">agy --version</button>
+                <button class="wl-btn" onclick="fillExec('traecli','--version')">traecli --version</button>
+              </div>
+              <div class="toolbar">
+                <input id="execCmd" class="input" style="width:168px" value="__ping" placeholder="命令名" />
+                <input id="execCwd" class="input grow" placeholder="工作目录（可选）" />
+                <button id="btnExec" class="btn-pri" onclick="runExec(this)">执行</button>
+              </div>
+              <textarea id="execArgs" class="input" rows="2" placeholder="参数（每行一个，可选）"></textarea>
+              <pre id="execOut" class="term" style="flex:1;max-height:none;min-height:280px">$ 准备就绪，选择指令或输入白名单命令后点击「执行」。</pre>
+            </div>
+          </div>
+          <aside class="exec-hist">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <span class="sec-t">会话历史</span>
+              <button class="tact" onclick="clearHist()">清空</button>
+            </div>
+            <div id="histList" style="display:flex;flex-direction:column;gap:6px">
+              <div style="color:var(--muted);font-size:12px">暂无执行记录</div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- 3. ELF Auditor -->
+      <section id="tab-audit" class="view">
+        <div class="main-col">
+          <div class="subhead">
+            <div><span class="head-title">ELF 体检</span><span class="head-sub">ARM64 ELF64 PT_LOAD 段对齐与内核映射风险</span></div>
+            <span class="mono" style="font-size:11.5px;color:var(--muted)">ohos-elf-audit v1.0.0</span>
+          </div>
+          <div class="page-scroll">
+            <div class="toolbar">
+              <input id="auditPath" class="input grow" value="~/.local/bin" placeholder="输入 ELF 文件或目录（递归扫描，跳过软链）" />
+              <label class="opt-check"><input id="auditStatic" type="checkbox" /> 仅静态解析</label>
+              <button id="btnAudit" class="btn-pri" onclick="runAudit(this)">开始体检</button>
+            </div>
+            <div class="preset-links">
+              <span>常用路径：</span>
+              <button class="preset-link" onclick="quickAudit('~/.local/bin')">~/.local/bin</button>
+              <button class="preset-link" onclick="quickAudit('~/.local/lib')">~/.local/lib</button>
+              <button class="preset-link" onclick="quickAudit('~/.local/bin/ohos-cli-bridge')">ohos-cli-bridge</button>
+              <button class="preset-link" onclick="quickAudit('~/.local/lib/libohos_sigsys.so')">libohos_sigsys.so</button>
+            </div>
+            <div id="auditErr" class="err-banner"></div>
+            <div id="auditStatsPanel" style="display:none;flex-direction:column;gap:10px">
+              <div class="audit-summary">
+                <div id="auditCounts" class="audit-counts"></div>
+                <div class="seg-legend">
+                  <span><i class="sw" style="background:var(--rx)"></i>R-X</span>
+                  <span><i class="sw" style="background:var(--ok-dot)"></i>RW-</span>
+                  <span><i class="sw" style="background:var(--ro)"></i>R--</span>
+                  <span><i class="sw" style="background:var(--bad)"></i>RWX</span>
+                </div>
+              </div>
+              <div id="auditSumBar" class="sum-bar"></div>
+              <div id="auditCards" class="elf-list"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. SIGSYS -->
+      <section id="tab-sigsys" class="view">
+        <div class="main-col">
+          <div class="subhead">
+            <div><span class="head-title">SIGSYS 防护</span><span class="head-sub mono">libohos_sigsys.so (-nostdlib)</span></div>
+            <button id="btnSelftest" class="btn-pri" onclick="runSelftest(this)">运行真机自检</button>
+          </div>
+          <div class="page-scroll">
+            <div style="background:var(--term);border:1px solid var(--hair-mid);border-radius:7px;padding:18px;overflow-x:auto">
+              <svg viewBox="0 0 820 88" style="width:100%;min-width:600px;height:auto;display:block">
+                <defs>
+                  <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--muted)"/>
+                  </marker>
+                </defs>
+                <g font-family="Cascadia Mono,Consolas,monospace" font-size="12">
+                  <rect x="8" y="10" width="168" height="68" rx="7" fill="var(--sheet)" stroke="var(--hair-mid)" stroke-width="1"/>
+                  <text x="92" y="40" text-anchor="middle" font-weight="600" fill="var(--ink)">CLI / Node.js</text>
+                  <text x="92" y="59" text-anchor="middle" font-size="11" fill="var(--muted)">io_uring_setup (425)</text>
+                  <line x1="176" y1="44" x2="218" y2="44" stroke="var(--muted)" stroke-width="1.2" marker-end="url(#arr)"/>
+                  <rect x="224" y="10" width="176" height="68" rx="7" fill="var(--bad-soft)" stroke="var(--hair-mid)" stroke-width="1"/>
+                  <text x="312" y="40" text-anchor="middle" font-weight="600" fill="var(--bad)">Kernel seccomp</text>
+                  <text x="312" y="59" text-anchor="middle" font-size="11" fill="var(--ink-2)">raises SIGSYS (31)</text>
+                  <line x1="400" y1="44" x2="440" y2="44" stroke="var(--muted)" stroke-width="1.2" marker-end="url(#arr)"/>
+                  <rect x="446" y="10" width="184" height="68" rx="7" fill="var(--sheet)" stroke="var(--hair-mid)" stroke-width="1"/>
+                  <text x="538" y="40" text-anchor="middle" font-weight="600" fill="var(--ink)">libohos_sigsys.so</text>
+                  <text x="538" y="59" text-anchor="middle" font-size="11" fill="var(--muted)">pc+=4 · x0=-ENOSYS</text>
+                  <line x1="630" y1="44" x2="670" y2="44" stroke="var(--muted)" stroke-width="1.2" marker-end="url(#arr)"/>
+                  <rect x="676" y="10" width="136" height="68" rx="7" fill="var(--term)" stroke="var(--hair-mid)" stroke-width="1"/>
+                  <text x="744" y="40" text-anchor="middle" font-weight="600" fill="var(--ink)">优雅回退</text>
+                  <text x="744" y="59" text-anchor="middle" font-size="11" fill="var(--ok-txt)">rc=-38 不崩溃</text>
+                </g>
+              </svg>
+            </div>
+
+            <div class="kpi-row">
+              <div><div class="kpi-k">syscall 425 (io_uring)</div><div id="st425" class="kpi-v warn"><span class="dot warn"></span>待自检</div></div>
+              <div><div class="kpi-k">syscall 293</div><div id="st293" class="kpi-v warn"><span class="dot warn"></span>待自检</div></div>
+              <div><div class="kpi-k">处理器保护状态</div><div id="stGuard" class="kpi-v warn"><span class="dot warn"></span>待自检</div></div>
+            </div>
+
+            <div>
+              <div class="sec-t" style="margin-bottom:8px">ohos-run 命令拼装</div>
+              <div class="toolbar" style="margin-bottom:8px">
+                <input id="runTarget" class="input grow" value="node -v" oninput="buildRunCmd()" placeholder="目标命令" />
+                <label class="opt-check"><input id="optSigsys" type="checkbox" checked onchange="buildRunCmd()"/> SIGSYS 防护</label>
+                <label class="opt-check"><input id="optJitless" type="checkbox" checked onchange="buildRunCmd()"/> --jitless</label>
+                <label class="opt-check"><input id="optDebug" type="checkbox" onchange="buildRunCmd()"/> --debug</label>
+                <label class="opt-check"><input id="optDry" type="checkbox" onchange="buildRunCmd()"/> --dry-run</label>
+                <button class="btn-line" onclick="copyText(document.getElementById('builtRunCmd').textContent)">复制</button>
+              </div>
+              <pre id="builtRunCmd" class="term" style="color:var(--ok-txt);padding:10px 13px"></pre>
+            </div>
+
+            <div>
+              <div class="sec-t" style="margin-bottom:8px">自检输出</div>
+              <pre id="selftestOut" class="term">点击右上角「运行真机自检」验证。</pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. Diagnostics -->
+      <section id="tab-report" class="view">
+        <div class="main-col">
+          <div class="subhead">
+            <div><span class="head-title">环境诊断</span><span id="healthText" class="head-sub">尚未运行体检（输出自动脱敏）</span></div>
+            <div class="head-acts">
+              <button class="btn-quiet" onclick="copyReport()">复制报告</button>
+              <button id="btnReport" class="btn-pri" onclick="runReport(this)">立即体检</button>
+            </div>
+          </div>
+          <div class="page-scroll">
+            <div class="health-bar"><div id="healthFill" class="health-fill" style="width:0%"></div></div>
+            <div id="checkList" class="check-list"></div>
+            <pre id="reportOut" class="term" style="flex:1;max-height:none;min-height:220px">点击右上角「立即体检」生成脱敏报告。</pre>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <footer class="footbar">
+    <span class="fb-g">
+      <span id="fbDot" class="fb-dot warn"></span>
+      <span id="heroHeading">等待连接桥接</span>
+      <span class="fb-sep">·</span>
+      <span id="fbArch" class="fb-m">aarch64</span>
+    </span>
+    <span class="fb-g fb-m">
+      <span id="fbSig">SIGSYS -nostdlib</span>
+      <span class="fb-sep">·</span>
+      <span>chmod 600</span>
+      <span class="fb-sep">·</span>
+      <span>v1.0.0</span>
+    </span>
+  </footer>
+</div>
+
+<nav class="mob-nav">
+  <button class="mob-btn active" data-tab="overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg>总览</button>
+  <button class="mob-btn" data-tab="exec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>运行</button>
+  <button class="mob-btn" data-tab="audit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="2"/></svg>ELF</button>
+  <button class="mob-btn" data-tab="sigsys"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>防护</button>
+  <button class="mob-btn" data-tab="report"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg>诊断</button>
+</nav>
+
+<div id="tokenModal" class="modal-bg" onclick="if(event.target===this)closeModals()">
+  <div class="modal">
+    <div class="modal-head"><span>访问令牌</span><button class="btn-quiet" onclick="closeModals()">关闭</button></div>
+    <div class="modal-body">
+      <div style="font-size:12px;color:var(--ink-2)">从 <code>~/.local/share/ohos-ui.token</code> 读取，仅保存在当前标签页 sessionStorage。</div>
+      <input id="tokenInput" type="password" class="input" placeholder="输入 UI Token..." />
+      <div style="display:flex;justify-content:flex-end;gap:8px">
+        <button class="btn-pri" onclick="saveToken()">保存并连接</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="paletteModal" class="modal-bg" onclick="if(event.target===this)closeModals()">
+  <div class="modal">
+    <div class="modal-head"><span>快捷指令</span><span class="kbd">↑↓ ↵ · ESC</span></div>
+    <div class="modal-body" style="gap:6px">
+      <input id="paletteSearch" class="input" placeholder="搜索页面或操作..." oninput="paletteIdx=0;renderPalette()" />
+      <div id="paletteItems" style="display:flex;flex-direction:column;gap:2px;margin-top:2px"></div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast">已复制</div>
+
+<script>
+(function () {
+  var TOKEN_KEY = 'ohos_ui_token';
+  var THEME_KEY = 'ohos_ui_theme';
+  var rttHistory = [];
+  var execHistory = [];
+  var logKind = 'bridge';
+  var consoleTab = 'log';
+  var compFilter = 'all';
+  var selectedToolKey = 'bridge';
+  var lastStatus = null;
+  var autoTimer = null;
+  var paletteMatches = [];
+  var lastLogRaw = '';
+  window.paletteIdx = 0;
+
+  var SUN_SVG = '<circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="22"/><line x1="4.93" y1="4.93" x2="6.34" y2="6.34"/><line x1="17.66" y1="17.66" x2="19.07" y2="19.07"/><line x1="2" y1="12" x2="4" y2="12"/><line x1="20" y1="12" x2="22" y2="12"/>';
+  var MOON_SVG = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+
+  var TOOL_DEFS = [
+    { key: 'bridge',     name: 'ohos-cli-bridge',   desc: '回环守护进程 · 5 字节帧',  mode: '127.0.0.1:19380', kind: 'running', elf: 'PT_LOAD 3 段 · 4K 对齐\nRWX 正常 · codesign 已签', ico: '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>' },
+    { key: 'client',     name: 'ohos-cli-client',   desc: '命令行帧客户端',           mode: 'stdin / stdout',  kind: 'diag',    elf: 'PT_LOAD 3 段 · 4K 对齐\nRWX 正常 · codesign 已签', ico: '<polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/>' },
+    { key: 'elf_audit',  name: 'ohos-elf-audit',    desc: 'ELF64 PT_LOAD 段体检',     mode: '--dir 递归',      kind: 'diag',    elf: 'PT_LOAD 3 段 · 4K 对齐\n支持静态 + 动态映射探测', ico: '<rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6" rx="1"/>' },
+    { key: 'probe_mmap', name: 'probe_mmap',        desc: '内核映射与 mprotect 探针', mode: 'rw→rx 探测',      kind: 'diag',    elf: 'PT_LOAD 3 段 · 4K 对齐\n检查 RX / RW→RX / 过 EOF', ico: '<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>' },
+    { key: 'ui_server',  name: 'ohos-ui-server',    desc: '并发本地 Web 服务',        mode: '127.0.0.1:19381', kind: 'running', elf: 'PT_LOAD 3 段 · 4K 对齐\nfork() ×16 · 回环校验', ico: '<rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>' },
+    { key: 'sigsys_so',  name: 'libohos_sigsys.so', desc: 'seccomp SIGSYS 拦截库',    mode: 'LD_PRELOAD',      kind: 'diag',    elf: '-nostdlib 零外部 libc 符号\n完整清零 128B sigset_t', ico: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>' }
+  ];
+
+  function esc(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function fmtSize(b) {
+    return (!b || b <= 0) ? '—' : (b >= 1024 ? (b / 1024).toFixed(1) + ' KB' : b + ' B');
+  }
+  function parseArgs(raw) {
+    var out = [], re = /"([^"\\]*(?:\\.[^"\\]*)*)"|'([^']*)'|(\S+)/g, m;
+    while ((m = re.exec(raw)) !== null) {
+      if (m[1] !== undefined) out.push(m[1].replace(/\\(["\\])/g, '$1'));
+      else if (m[2] !== undefined) out.push(m[2]);
+      else out.push(m[3]);
+    }
+    return out;
+  }
+
+  function applyTheme(theme) {
+    document.documentElement.setAttribute('data-theme', theme);
+    var ics = document.querySelectorAll('.theme-icon-svg');
+    for (var i = 0; i < ics.length; i++) ics[i].innerHTML = theme === 'dark' ? SUN_SVG : MOON_SVG;
+  }
+  applyTheme(localStorage.getItem(THEME_KEY) || 'light');
+
+  var url = new URL(window.location.href);
+  var qTok = url.searchParams.get('token');
+  if (qTok) {
+    sessionStorage.setItem(TOKEN_KEY, qTok);
+    url.searchParams.delete('token');
+    history.replaceState({}, '', url.pathname + (url.search || '') + url.hash);
+  }
+  document.getElementById('tokenInput').value = sessionStorage.getItem(TOKEN_KEY) || '';
+
+  function toast(msg) {
+    var t = document.getElementById('toast');
+    t.textContent = msg; t.classList.add('show');
+    clearTimeout(window._tt);
+    window._tt = setTimeout(function () { t.classList.remove('show'); }, 2200);
+  }
+
+  function fallbackCopy(s) {
+    var ta = document.createElement('textarea');
+    ta.value = s; ta.style.position = 'fixed'; ta.style.left = '-9999px';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); toast('已复制到剪贴板'); }
+    catch (e) { toast('复制失败，请手动选取'); }
+    document.body.removeChild(ta);
+  }
+  window.copyText = function (s) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(s).then(function () { toast('已复制到剪贴板'); }, function () { fallbackCopy(s); });
+    } else { fallbackCopy(s); }
+  };
+
+  async function withBusy(btn, fn) {
+    if (btn && btn.disabled) return;
+    if (btn) btn.disabled = true;
+    try { return await fn(); }
+    finally { if (btn) btn.disabled = false; }
+  }
+
+  function getToolDef(k) {
+    for (var i = 0; i < TOOL_DEFS.length; i++) if (TOOL_DEFS[i].key === k) return TOOL_DEFS[i];
+    return TOOL_DEFS[0];
+  }
+
+  function renderInspectorTool() {
+    var def = getToolDef(selectedToolKey);
+    document.getElementById('inspIco').innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">' + def.ico + '</svg>';
+    document.getElementById('inspName').textContent = def.name;
+    var arch = (lastStatus && lastStatus.arch) || 'aarch64';
+    var sz = (lastStatus && lastStatus.tool_sizes) ? lastStatus.tool_sizes[def.key] : 0;
+    document.getElementById('inspSub').textContent = sz > 0 ? (arch + ' · ' + fmtSize(sz) + ' · 自签') : (arch + ' · 自签 ELF64');
+    document.getElementById('inspElf').innerHTML = esc(def.elf).replace(/\n/g, '<br>');
+    var cur = document.getElementById('crumbItem');
+    var activeView = document.querySelector('.nit.active');
+    if (cur && activeView && activeView.getAttribute('data-tab') === 'overview') cur.textContent = def.name;
+  }
+
+  /* Calm neutral line-numbered log renderer (single-pass XSS-safe) */
+  window.renderColoredLog = function (el, rawText) {
+    lastLogRaw = String(rawText || '');
+    var lines = lastLogRaw.split('\n');
+    if (lines.length === 1 && lines[0] === '') { el.innerHTML = ''; return; }
+    var html = lines.map(function (ln, idx) {
+      var m = ln.match(/^(\d{4}-\d{2}-\d{2}\s+)?(\d{2}:\d{2}:\d{2}(?:\.\d+)?)\s+\[(INFO|OK|WARN|ERR|ERROR|FAIL)\]\s*(.*)$/);
+      var num = (idx + 1 < 10 ? '0' : '') + (idx + 1);
+      if (m) {
+        var lvl = m[3];
+        var lcls = lvl === 'OK' ? 'lv-ok' : (lvl === 'WARN' ? 'lv-warn' : ((lvl === 'ERR' || lvl === 'ERROR' || lvl === 'FAIL') ? 'lv-err' : 'lv'));
+        var pad = lvl.length < 4 ? lvl + '  ' : lvl;
+        return '<div class="lrow"><span class="ln">' + num + '</span><span class="ltxt"><span class="ts">' + esc(m[2]) + '</span>  <span class="' + lcls + '">' + esc(pad) + '</span>  ' + esc(m[4]) + '</span></div>';
+      }
+      return '<div class="lrow"><span class="ln">' + num + '</span><span class="ltxt">' + esc(ln) + '</span></div>';
+    }).join('');
+    el.innerHTML = html;
+  };
+
+  function renderRttBars(values) {
+    var box = document.getElementById('rttBars');
+    var foot = document.getElementById('rttFoot');
+    var arr = values && values.length ? values.slice(-20) : [];
+    if (!arr.length) {
+      var empty = '';
+      for (var i = 0; i < 20; i++) empty += '<span class="mbar" style="height:4px;opacity:0.4"></span>';
+      box.innerHTML = empty;
+      foot.textContent = '等待采样';
+      return;
+    }
+    var padded = arr.slice();
+    while (padded.length < 20) padded.unshift(arr[0]);
+    var max = Math.max.apply(null, arr.concat([1]));
+    var min = Math.min.apply(null, arr);
+    var sum = 0;
+    for (var j = 0; j < arr.length; j++) sum += arr[j];
+    var avg = sum / arr.length;
+    box.innerHTML = padded.map(function (v, idx) {
+      var h = Math.max(Math.round((v / (max * 1.08)) * 26), 4);
+      return '<span class="mbar' + (idx === padded.length - 1 ? ' last' : '') + '" style="height:' + h + 'px"></span>';
+    }).join('');
+    foot.textContent = min.toFixed(1) + ' – ' + max.toFixed(1) + ' ms · avg ' + avg.toFixed(2);
+  }
+  renderRttBars([]);
+
+  window.setCompFilter = function (f) {
+    compFilter = f;
+    var ts = document.querySelectorAll('#tab-overview .subhead .tab');
+    for (var i = 0; i < ts.length; i++) ts[i].classList.toggle('on', ts[i].getAttribute('data-filter') === f);
+    renderToolMatrix(lastStatus ? lastStatus.tools : null);
+  };
+
+  function renderToolMatrix(tools) {
+    var run = lastStatus ? !!lastStatus.bridge_running : false;
+    var sig = lastStatus ? !!lastStatus.sigsys_so : false;
+    var box = document.getElementById('toolMatrix'); box.innerHTML = '';
+    var runCnt = 0, diagCnt = 0;
+    TOOL_DEFS.forEach(function (d) {
+      if (d.kind === 'running') runCnt++; else diagCnt++;
+    });
+    document.getElementById('fcAll').textContent = TOOL_DEFS.length;
+    document.getElementById('fcRun').textContent = runCnt;
+    document.getElementById('fcDiag').textContent = diagCnt;
+    document.getElementById('navCntAll').textContent = TOOL_DEFS.length;
+
+    TOOL_DEFS.forEach(function (d) {
+      if (compFilter !== 'all' && d.kind !== compFilter) return;
+      var has = !!tools;
+      var ok = has ? !!tools[d.key] : false;
+      var statTxt = '待探测', dotCls = '';
+      if (has) {
+        if (d.key === 'bridge') { statTxt = run ? '运行中' : '已停止'; dotCls = run ? 'ok' : 'warn'; }
+        else if (d.key === 'ui_server') { statTxt = ok ? '运行中' : '缺失'; dotCls = ok ? 'ok' : 'bad'; }
+        else if (d.key === 'sigsys_so') { statTxt = sig ? '已挂载' : '缺失'; dotCls = sig ? 'ok' : 'bad'; }
+        else { statTxt = ok ? '就绪' : '缺失'; dotCls = ok ? 'ok' : 'bad'; }
+      }
+      var sz = (lastStatus && lastStatus.tool_sizes) ? lastStatus.tool_sizes[d.key] : 0;
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'litem' + (d.key === selectedToolKey ? ' sel' : '');
+      btn.innerHTML =
+        '<span class="lname"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">' + d.ico + '</svg>' + esc(d.name) + '</span>' +
+        '<span class="ldesc">' + esc(d.desc) + '</span>' +
+        '<span class="lsize">' + esc(fmtSize(sz)) + '</span>' +
+        '<span class="lmode">' + esc(d.mode) + '</span>' +
+        '<span class="lstat"><span class="dot ' + dotCls + '"></span>' + esc(statTxt) + '</span>';
+      btn.onclick = function () { selectedToolKey = d.key; renderToolMatrix(tools); renderInspectorTool(); };
+      box.appendChild(btn);
+    });
+  }
+  renderToolMatrix(null);
+  renderInspectorTool();
+
+  window.switchTab = function (id) {
+    var els = document.querySelectorAll('[data-tab]');
+    for (var i = 0; i < els.length; i++) els[i].classList.toggle('active', els[i].getAttribute('data-tab') === id);
+    var vs = document.querySelectorAll('.view');
+    for (var j = 0; j < vs.length; j++) vs[j].classList.remove('active');
+    document.getElementById('tab-' + id).classList.add('active');
+    var labels = { overview: '总览', exec: '命令运行台', audit: 'ELF 体检', sigsys: 'SIGSYS 防护', report: '环境诊断' };
+    document.getElementById('crumbSec').textContent = labels[id] || id;
+    document.getElementById('crumbItem').textContent = id === 'overview' ? getToolDef(selectedToolKey).name : 'v1.0.0';
+  };
+  var navBtns = document.querySelectorAll('[data-tab]');
+  for (var i = 0; i < navBtns.length; i++) {
+    navBtns[i].addEventListener('click', function () { window.switchTab(this.getAttribute('data-tab')); });
+  }
+
+  window.toggleTheme = function () {
+    var cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    applyTheme(cur);
+    localStorage.setItem(THEME_KEY, cur);
+  };
+
+  window.openTokenModal = function () { document.getElementById('tokenModal').classList.add('open'); };
+  window.closeModals = function () {
+    document.getElementById('tokenModal').classList.remove('open');
+    document.getElementById('paletteModal').classList.remove('open');
+  };
+
+  var paletteActions = [
+    { name: '前往：总览', hint: '页面', run: function () { window.switchTab('overview'); } },
+    { name: '前往：命令运行台', hint: '页面', run: function () { window.switchTab('exec'); } },
+    { name: '前往：ELF 体检', hint: '页面', run: function () { window.switchTab('audit'); } },
+    { name: '前往：SIGSYS 防护', hint: '页面', run: function () { window.switchTab('sigsys'); } },
+    { name: '前往：环境诊断', hint: '页面', run: function () { window.switchTab('report'); } },
+    { name: '启动桥接守护进程（含 SIGSYS）', hint: '操作', run: function () { window.switchTab('overview'); window.bridgeAction('start', true, document.getElementById('btnStartSig')); } },
+    { name: '启动桥接守护进程（标准模式）', hint: '操作', run: function () { window.switchTab('overview'); window.bridgeAction('start', false, null); } },
+    { name: '停止桥接守护进程', hint: '操作', run: function () { window.bridgeAction('stop', false, document.getElementById('btnStop')); } },
+    { name: '切换自动 5 秒轮询', hint: '操作', run: function () { window.toggleAutoRefresh(); } },
+    { name: '运行 ELF 体检（~/.local/bin）', hint: '操作', run: function () { window.switchTab('audit'); window.runAudit(document.getElementById('btnAudit')); } },
+    { name: '运行环境诊断', hint: '操作', run: function () { window.switchTab('report'); window.runReport(document.getElementById('btnReport')); } },
+    { name: '切换浅色 / 深色外观', hint: '外观', run: function () { window.toggleTheme(); } }
+  ];
+  window.openPalette = function () {
+    document.getElementById('paletteModal').classList.add('open');
+    var s = document.getElementById('paletteSearch'); s.value = ''; window.paletteIdx = 0; window.renderPalette();
+    setTimeout(function () { s.focus(); }, 30);
+  };
+  window.renderPalette = function () {
+    var q = (document.getElementById('paletteSearch').value || '').toLowerCase();
+    var box = document.getElementById('paletteItems'); box.innerHTML = '';
+    paletteMatches = paletteActions.filter(function (a) { return !q || a.name.toLowerCase().indexOf(q) >= 0; });
+    if (window.paletteIdx >= paletteMatches.length) window.paletteIdx = Math.max(paletteMatches.length - 1, 0);
+    paletteMatches.forEach(function (a, idx) {
+      var div = document.createElement('div');
+      div.className = 'palette-item' + (idx === window.paletteIdx ? ' kb-sel' : '');
+      div.innerHTML = '<span>' + esc(a.name) + '</span><span class="kbd">' + esc(a.hint) + '</span>';
+      div.onclick = function () { window.closeModals(); a.run(); };
+      box.appendChild(div);
+    });
+  };
+  document.addEventListener('keydown', function (e) {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); window.openPalette(); return; }
+    if (e.key === 'Escape') { window.closeModals(); return; }
+    var pm = document.getElementById('paletteModal');
+    if (pm.classList.contains('open') && paletteMatches.length > 0) {
+      if (e.key === 'ArrowDown') { e.preventDefault(); window.paletteIdx = (window.paletteIdx + 1) % paletteMatches.length; window.renderPalette(); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); window.paletteIdx = (window.paletteIdx - 1 + paletteMatches.length) % paletteMatches.length; window.renderPalette(); }
+      else if (e.key === 'Enter') { e.preventDefault(); var act = paletteMatches[window.paletteIdx]; window.closeModals(); if (act) act.run(); }
+    }
+  });
+  ['execCmd', 'execCwd', 'execArgs'].forEach(function (id) {
+    document.getElementById(id).addEventListener('keydown', function (e) {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); window.runExec(document.getElementById('btnExec')); }
+    });
+  });
+
+  function getToken() { return (document.getElementById('tokenInput').value || sessionStorage.getItem(TOKEN_KEY) || '').trim(); }
+  window._uiCanFetch = function () { return !!getToken(); };
+  window.saveToken = function () { sessionStorage.setItem(TOKEN_KEY, getToken()); window.closeModals(); window.refreshStatus(); window.loadLogs(); };
+
+  async function api(path, opts) {
+    opts = opts || {};
+    var headers = opts.headers || {};
+    headers['X-OHOS-UI-Token'] = getToken();
+    var res = await fetch(path, { method: opts.method || 'GET', headers: headers, body: opts.body });
+    var txt = await res.text();
+    var j = null; try { j = JSON.parse(txt); } catch (e) {}
+    if (!res.ok) throw new Error((j && (j.error || j.stderr)) || ('HTTP ' + res.status));
+    return j !== null ? j : { raw: txt };
+  }
+
+  window.switchConsoleTab = function (tab) {
+    consoleTab = tab;
+    document.getElementById('logTabBridge').classList.toggle('on', tab === 'log' && logKind === 'bridge');
+    document.getElementById('logTabUi').classList.toggle('on', tab === 'log' && logKind === 'ui');
+    document.getElementById('logTabTerm').classList.toggle('on', tab === 'term');
+    document.getElementById('logTabJson').classList.toggle('on', tab === 'json');
+    document.getElementById('logDetails').style.display = tab === 'log' ? 'block' : 'none';
+    document.getElementById('quickTermOut').style.display = tab === 'term' ? 'block' : 'none';
+    document.getElementById('rawStatus').style.display = tab === 'json' ? 'block' : 'none';
+  };
+
+  window.copyActiveConsole = function () {
+    if (consoleTab === 'term') window.copyText(document.getElementById('quickTermOut').textContent);
+    else if (consoleTab === 'json') window.copyText(document.getElementById('rawStatus').textContent);
+    else window.copyText(lastLogRaw || document.getElementById('logOut').textContent);
+  };
+  window.clearActiveConsole = function () {
+    if (consoleTab === 'term') document.getElementById('quickTermOut').textContent = '$ 终端已清屏。';
+    else if (consoleTab === 'json') document.getElementById('rawStatus').textContent = '{}';
+    else { lastLogRaw = ''; document.getElementById('logOut').innerHTML = ''; }
+  };
+
+  window.runPromptCmd = async function () {
+    var inp = document.getElementById('promptInput');
+    var line = (inp.value || '').trim();
+    if (!line) return;
+    var parts = parseArgs(line);
+    if (!parts.length) return;
+    var cmd = parts[0];
+    var args = parts.slice(1);
+    window.switchConsoleTab('term');
+    var qt = document.getElementById('quickTermOut');
+    qt.textContent = '$ ' + line + '\n执行中...';
+    try {
+      var d = await api('/api/exec', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ cmd: cmd, cwd: '', args: args }) });
+      qt.textContent = '$ ' + line + '\n' + (d.stdout || '') + (d.stderr ? '\n[stderr]\n' + d.stderr : '') + '\n[exit=' + d.exit_code + ']';
+    } catch (e) {
+      qt.textContent = '$ ' + line + '\nERROR: ' + e.message;
+    }
+  };
+
+  window.renderDashboard = function (d) {
+    lastStatus = d;
+    var pill = document.getElementById('connPill');
+    pill.className = 'conn-btn';
+    document.getElementById('connLed').className = 'dot ok';
+    document.getElementById('connLabel').textContent = '127.0.0.1';
+
+    var run = !!d.bridge_running;
+    var port = d.bridge_port || 19380;
+    document.getElementById('heroEndpoint').textContent = '127.0.0.1:' + port;
+    var uw = (typeof d.ui_workers === 'number' && d.ui_workers >= 0) ? d.ui_workers : 1;
+    var um = (typeof d.ui_max_workers === 'number' && d.ui_max_workers > 0) ? d.ui_max_workers : 16;
+    document.getElementById('heroHeading').textContent = run ? ('桥接运行中 · workers ' + uw + '/' + um) : '桥接守护已停止';
+    document.getElementById('fbDot').className = 'fb-dot' + (run ? '' : ' warn');
+    document.getElementById('fbArch').textContent = d.arch || 'aarch64';
+    document.getElementById('kpiPid').textContent = d.bridge_pid ? String(d.bridge_pid) : '-';
+
+    var ks = document.getElementById('kpiSigsys');
+    if (run && d.ping_ok) {
+      ks.textContent = d.bridge_sigsys_active ? '已挂载' : '未启用';
+      ks.className = 'v txt ' + (d.bridge_sigsys_active ? 'ok' : 'warn');
+    } else {
+      ks.textContent = d.sigsys_so ? '就绪' : '缺失';
+      ks.className = 'v txt ' + (d.sigsys_so ? 'ok' : 'bad');
+    }
+    document.getElementById('kpiTmp').textContent = d.tmpdir || '默认';
+
+    var rttVal = (typeof d.ping_rtt_ms === 'number' && d.ping_rtt_ms >= 0) ? d.ping_rtt_ms : null;
+    if (rttVal !== null) {
+      rttHistory.push(rttVal); if (rttHistory.length > 20) rttHistory.shift();
+      document.getElementById('kpiRtt').textContent = rttVal.toFixed(2);
+      document.getElementById('kpiRttUnit').textContent = 'ms';
+      renderRttBars(rttHistory);
+    } else {
+      document.getElementById('kpiRtt').textContent = d.ping_ok ? 'PONG' : '--';
+      document.getElementById('kpiRttUnit').textContent = d.ping_ok ? '' : 'ms';
+    }
+
+    renderToolMatrix(d.tools || { bridge: run, client: d.ping_ok, elf_audit: true, probe_mmap: true, ui_server: true, sigsys_so: d.sigsys_so });
+    renderInspectorTool();
+
+    var allow = ['__ping', '__info'];
+    var m = (d.ping_output || '').match(/allowlist=([^\s]+)/);
+    if (m && m[1]) allow = allow.concat(m[1].split(',').filter(Boolean));
+    else allow = allow.concat(['agy', 'traecli']);
+    var abox = document.getElementById('allowChips'); abox.innerHTML = '';
+    allow.forEach(function (cmd) {
+      var sp = document.createElement('button');
+      sp.className = 'wl-btn' + (cmd.indexOf('__') === 0 ? ' hi' : '');
+      sp.textContent = cmd;
+      sp.onclick = function () { window.switchTab('exec'); window.quickExec(cmd); };
+      abox.appendChild(sp);
+    });
+    document.getElementById('rawStatus').textContent = JSON.stringify(d, null, 2);
+  };
+
+  window.refreshStatus = function (btn) {
+    return withBusy(btn, async function () {
+      try { window.renderDashboard(await api('/api/status')); }
+      catch (e) {
+        var pill = document.getElementById('connPill');
+        pill.className = 'conn-btn bad';
+        document.getElementById('connLed').className = 'dot bad';
+        document.getElementById('connLabel').textContent = '需要 Token';
+      }
+    });
+  };
+
+  window.toggleAutoRefresh = function () {
+    var b = document.getElementById('btnAutoRefresh');
+    var dt = document.getElementById('autoDot');
+    if (autoTimer) {
+      clearInterval(autoTimer); autoTimer = null;
+      b.classList.remove('on'); dt.className = 'dot';
+      document.getElementById('autoTxt').textContent = '自动跟随';
+    } else {
+      autoTimer = setInterval(function () { if (!document.hidden && getToken()) window.refreshStatus(); }, 5000);
+      b.classList.add('on'); dt.className = 'dot ok';
+      document.getElementById('autoTxt').textContent = '轮询中';
+    }
+  };
+
+  window.bridgeAction = function (act, sigsys, btn) {
+    return withBusy(btn, async function () {
+      try {
+        var qs = ((act === 'start' || act === 'restart') && sigsys) ? '?sigsys=1' : '';
+        var d = await api('/api/bridge/' + act + qs, { method: 'POST' });
+        if (d.exit_code !== 0) {
+          var errRaw = (d.stderr || d.stdout || ('exit=' + d.exit_code)).trim();
+          toast('操作失败: ' + errRaw.split('\n')[0]);
+          window.switchConsoleTab('log');
+          await window.refreshStatus();
+          await window.loadLogs();
+          window.renderColoredLog(document.getElementById('logOut'), '22:00:00 [ERROR] action exit=' + d.exit_code + ' ' + errRaw + '\n' + lastLogRaw);
+          return;
+        }
+        toast(act === 'restart' ? '桥接已重启' : (act === 'start' ? '桥接已启动' : '桥接已停止'));
+        await window.refreshStatus();
+        if (consoleTab === 'log') await window.loadLogs();
+      } catch (e) { toast('失败: ' + e.message); }
+    });
+  };
+
+  window.switchLogKind = function (kind) {
+    logKind = kind;
+    window.switchConsoleTab('log');
+    window.loadLogs();
+  };
+  window.loadLogs = function (btn) {
+    if (!getToken()) return Promise.resolve();
+    return withBusy(btn, async function () {
+      var out = document.getElementById('logOut');
+      try {
+        var d = await api('/api/logs?kind=' + encodeURIComponent(logKind) + '&lines=80');
+        window.renderColoredLog(out, d.exists ? (d.text || '(日志文件为空)') : ('(尚未生成 ' + logKind + ' 日志文件)'));
+      } catch (e) { window.renderColoredLog(out, '00:00:00 [ERROR] 读取日志失败: ' + e.message); }
+    });
+  };
+
+  function segClass(flags) {
+    var w = flags.indexOf('W') >= 0, x = flags.indexOf('X') >= 0;
+    if (w && x) return 'rwx';
+    if (x) return 'rx';
+    if (w) return 'rw';
+    return 'ro';
+  }
+
+  window.renderAuditResults = function (items) {
+    var panel = document.getElementById('auditStatsPanel');
+    panel.style.display = 'flex';
+    var c = { PASS: 0, WARN: 0, RISK: 0, FAIL: 0 };
+    items.forEach(function (it) { c[it.status] = (c[it.status] || 0) + 1; });
+    var badTotal = (c.RISK || 0) + (c.FAIL || 0);
+    document.getElementById('auditCounts').innerHTML =
+      '<span>共 <strong>' + items.length + '</strong> 项</span>' +
+      '<span>·</span><span class="c-ok"><strong>' + c.PASS + '</strong> 通过</span>' +
+      '<span>·</span><span class="c-warn"><strong>' + c.WARN + '</strong> 警告</span>' +
+      '<span>·</span><span class="c-bad"><strong>' + badTotal + '</strong> 高危</span>';
+    var tot = Math.max(items.length, 1);
+    document.getElementById('auditSumBar').innerHTML =
+      '<div style="width:' + (c.PASS / tot * 100) + '%;background:var(--ok-dot)"></div>' +
+      '<div style="width:' + (c.WARN / tot * 100) + '%;background:var(--warn)"></div>' +
+      '<div style="width:' + (badTotal / tot * 100) + '%;background:var(--bad)"></div>';
+
+    var box = document.getElementById('auditCards'); box.innerHTML = '';
+    if (!items.length) { box.innerHTML = '<div class="empty-state">未在该路径下发现 ARM64 ELF 文件或目录不可读。</div>'; return; }
+    items.forEach(function (it) {
+      var dotCls = it.status === 'PASS' ? 'ok' : (it.status === 'WARN' ? 'warn' : 'bad');
+      var segs = it.pt_load || [];
+      var totalMem = segs.reduce(function (a, s) { return a + Math.max(parseInt(s.memsz || '0', 16), 1); }, 0) || 1;
+      var barHtml = segs.map(function (s) {
+        var sz = Math.max(parseInt(s.memsz || '0', 16), 1);
+        var pct = Math.max((sz / totalMem) * 100, 6);
+        var tip = esc((s.flags || '') + ' va=' + (s.vaddr || '') + ' msz=' + (s.memsz || '') + ' align=' + (s.align || ''));
+        return '<div class="seg ' + segClass(s.flags || '') + '" style="width:' + pct.toFixed(1) + '%" title="' + tip + '"></div>';
+      }).join('');
+
+      var notes = [];
+      if (it.risks) {
+        notes.push(it.risks.rwx_segment ? '<span class="issue-bad">RWX 高危</span>' : '<span><i class="ok-mark">✓</i>RWX 正常</span>');
+        notes.push(it.risks.over_eof_rx ? '<span class="issue-bad">过 EOF 映射</span>' : '<span><i class="ok-mark">✓</i>EOF 正常</span>');
+        notes.push(it.risks.large_align_gap ? '<span class="issue-warn">64K 对齐警告</span>' : '<span><i class="ok-mark">✓</i>对齐正常</span>');
+        notes.push(it.risks.exec_stack ? '<span class="issue-bad">可执行栈</span>' : '<span><i class="ok-mark">✓</i>栈权限正常</span>');
+      }
+      if (it.dynamic) {
+        var rx = it.dynamic.rx_map_fixed_ok;
+        var rw = it.dynamic.anon_rw_to_rx_ok;
+        notes.push(rx === true ? '<span><i class="ok-mark">✓</i>rx_map 正常</span>' : (rx === false ? '<span class="issue-bad">rx_map 失败</span>' : '<span>rx_map 跳过</span>'));
+        notes.push(rw === true ? '<span><i class="ok-mark">✓</i>rw→rx 正常</span>' : (rw === false ? '<span class="issue-warn">rw→rx 受限</span>' : '<span>rw→rx 跳过</span>'));
+      }
+      if (it.error) notes.push('<span class="issue-bad">' + esc(it.error) + '</span>');
+
+      var signHtml = it.codesign ? '<span class="ok-t">已签名</span>' : '<span class="warn-t">未签名</span>';
+      var card = document.createElement('div'); card.className = 'elf-item';
+      card.innerHTML =
+        '<div class="elf-top">' +
+          '<div class="elf-file"><span class="dot ' + dotCls + '"></span><span>' + esc(it.file) + '</span></div>' +
+          '<div class="elf-meta"><span>' + esc(it.type || '-') + '</span><span>·</span><span>' + esc(it.runtime || '-') + '</span><span>·</span>' + signHtml + '</div>' +
+        '</div>' +
+        (segs.length ? '<div class="seg-bar">' + barHtml + '</div>' : '') +
+        '<div class="check-inline">' + notes.join('<span>·</span>') + '</div>';
+      box.appendChild(card);
+    });
+  };
+
+  window.quickAudit = function (p) { document.getElementById('auditPath').value = p; window.runAudit(document.getElementById('btnAudit')); };
+  window.runAudit = function (btn) {
+    return withBusy(btn, async function () {
+      var errEl = document.getElementById('auditErr');
+      errEl.classList.remove('show'); errEl.textContent = '';
+      var p = document.getElementById('auditPath').value.trim() || '~/.local/bin';
+      var st = document.getElementById('auditStatic').checked ? '1' : '0';
+      try {
+        var d = await api('/api/audit?path=' + encodeURIComponent(p) + '&static=' + st);
+        var items = (d.stdout || '').trim().split('\n').filter(Boolean).map(function (ln) { try { return JSON.parse(ln); } catch (e) { return null; } }).filter(Boolean);
+        if (!items.length && d.stderr) { errEl.textContent = d.stderr.trim(); errEl.classList.add('show'); }
+        window.renderAuditResults(items);
+      } catch (e) { errEl.textContent = '体检请求失败: ' + e.message; errEl.classList.add('show'); }
+    });
+  };
+
+  window.runSelftest = function (btn) {
+    return withBusy(btn, async function () {
+      document.getElementById('selftestOut').textContent = '执行中...';
+      try {
+        var d = await api('/api/selftest', { method: 'POST' });
+        var all = (d.stdout || '') + '\n' + (d.stderr || '');
+        document.getElementById('selftestOut').textContent = all.trim() || '(no output)';
+        var ok425 = /selftest 425 rc=-38/.test(all), ok293 = /selftest 293 rc=-38/.test(all);
+        var s4 = document.getElementById('st425');
+        s4.className = 'kpi-v ' + (ok425 ? 'ok' : 'warn');
+        s4.innerHTML = '<span class="dot ' + (ok425 ? 'ok' : 'warn') + '"></span>' + (ok425 ? '已拦截 (-38)' : '未确认');
+        var s2 = document.getElementById('st293');
+        s2.className = 'kpi-v ' + (ok293 ? 'ok' : 'warn');
+        s2.innerHTML = '<span class="dot ' + (ok293 ? 'ok' : 'warn') + '"></span>' + (ok293 ? '已拦截 (-38)' : '未确认');
+        var sg = document.getElementById('stGuard');
+        if (d.exit_code !== 0) {
+          sg.className = 'kpi-v bad';
+          sg.innerHTML = '<span class="dot bad"></span>自检失败 (' + esc(d.exit_code) + ')';
+          toast('自检退出码异常: ' + d.exit_code);
+        } else {
+          var instOk = /installed rc=0/.test(all);
+          sg.className = 'kpi-v ' + (instOk ? 'ok' : 'warn');
+          sg.innerHTML = '<span class="dot ' + (instOk ? 'ok' : 'warn') + '"></span>' + (instOk ? '防护生效' : '需核查');
+        }
+      } catch (e) { document.getElementById('selftestOut').textContent = '失败: ' + e.message; }
+    });
+  };
+
+  window.buildRunCmd = function () {
+    var parts = ['ohos-run'];
+    if (!document.getElementById('optSigsys').checked) parts.push('--no-sigsys');
+    if (document.getElementById('optJitless').checked) parts.push('--jitless');
+    if (document.getElementById('optDebug').checked) parts.push('--debug');
+    if (document.getElementById('optDry').checked) parts.push('--dry-run');
+    parts.push('--', document.getElementById('runTarget').value.trim() || 'node -v');
+    document.getElementById('builtRunCmd').textContent = parts.join(' ');
+  };
+  window.buildRunCmd();
+
+  window.quickExec = function (c) { document.getElementById('execCmd').value = c; document.getElementById('execArgs').value = ''; window.runExec(document.getElementById('btnExec')); };
+  window.fillExec = function (c, a) { document.getElementById('execCmd').value = c; document.getElementById('execArgs').value = a; };
+  window.clearExecOut = function () { document.getElementById('execOut').textContent = '$ 终端已清屏。'; document.getElementById('execMeta').style.display = 'none'; };
+  window.clearHist = function () { execHistory = []; document.getElementById('histList').innerHTML = '<div style="color:var(--muted);font-size:12px">暂无执行记录</div>'; };
+  window.runExec = function (btn) {
+    return withBusy(btn, async function () {
+      var cmd = document.getElementById('execCmd').value.trim();
+      var cwd = document.getElementById('execCwd').value.trim();
+      var args = document.getElementById('execArgs').value.split('\n').map(function (x) { return x.trim(); }).filter(Boolean);
+      var out = document.getElementById('execOut');
+      out.textContent = '$ ' + cmd + (args.length ? ' ' + args.join(' ') : '') + '\n执行中...';
+      try {
+        var d = await api('/api/exec', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ cmd: cmd, cwd: cwd, args: args }) });
+        var meta = document.getElementById('execMeta'); meta.style.display = 'inline';
+        meta.textContent = 'exit=' + d.exit_code; meta.style.color = d.exit_code === 0 ? 'var(--ok-txt)' : 'var(--bad)';
+        out.textContent = '$ ' + cmd + (args.length ? ' ' + args.join(' ') : '') + '\n' + (d.stdout || '') + (d.stderr ? '\n[stderr]\n' + d.stderr : '');
+        execHistory.unshift({ cmd: cmd, args: args, cwd: cwd, code: d.exit_code });
+        if (execHistory.length > 10) execHistory.pop();
+        var hl = document.getElementById('histList'); hl.innerHTML = '';
+        execHistory.forEach(function (h) {
+          var row = document.createElement('button'); row.type = 'button'; row.className = 'hist-item';
+          row.innerHTML = '<span>' + esc(h.cmd + (h.args.length ? ' ' + h.args.join(' ') : '')) + '</span><span class="hist-code ' + (h.code === 0 ? 'ok' : 'bad') + '">' + esc(h.code) + '</span>';
+          row.onclick = function () { document.getElementById('execCmd').value = h.cmd; document.getElementById('execCwd').value = h.cwd || ''; document.getElementById('execArgs').value = h.args.join('\n'); window.runExec(document.getElementById('btnExec')); };
+          hl.appendChild(row);
+        });
+      } catch (e) { out.textContent = '错误: ' + e.message; }
+    });
+  };
+
+  window.runReport = function (btn) {
+    return withBusy(btn, async function () {
+      try {
+        var d = await api('/api/report');
+        var text = (d.stdout || '') + (d.stderr ? '\n' + d.stderr : '');
+        document.getElementById('reportOut').textContent = text;
+        var lines = text.split('\n'); var pass = 0, warn = 0, fail = 0;
+        var cl = document.getElementById('checkList'); cl.innerHTML = '';
+        lines.forEach(function (ln) {
+          var m = ln.match(/^\[(PASS|WARN|FAIL)\]\s+(.*)$/);
+          if (!m) return;
+          if (m[1] === 'PASS') pass++; else if (m[1] === 'WARN') warn++; else fail++;
+          var r = document.createElement('div'); r.className = 'check-row';
+          var tc = m[1] === 'PASS' ? 'ok' : (m[1] === 'WARN' ? 'warn' : 'bad');
+          r.innerHTML = '<span class="check-tag ' + tc + '">' + esc(m[1]) + '</span><span>' + esc(m[2]) + '</span>';
+          cl.appendChild(r);
+        });
+        if (pass + warn + fail === 0 && d.exit_code !== 0) {
+          var er = document.createElement('div'); er.className = 'check-row';
+          er.innerHTML = '<span class="check-tag bad">FAIL</span><span>诊断脚本执行异常 (exit=' + esc(d.exit_code) + ')：' + esc((d.stderr || d.stdout || '请检查 check-env.sh').trim().split('\n')[0]) + '</span>';
+          cl.appendChild(er);
+          document.getElementById('healthFill').style.width = '0%';
+          document.getElementById('healthText').textContent = '诊断异常 · exit=' + d.exit_code;
+          toast('诊断脚本返回错误码 ' + d.exit_code);
+          return;
+        }
+        var total = Math.max(pass + warn + fail, 1);
+        var pct = Math.round((pass / total) * 100);
+        document.getElementById('healthFill').style.width = pct + '%';
+        document.getElementById('healthText').textContent = '健康度 ' + pct + '% · 通过 ' + pass + ' · 警告 ' + warn + ' · 失败 ' + fail;
+      } catch (e) { toast('诊断失败: ' + e.message); }
+    });
+  };
+  window.copyReport = function () { window.copyText(document.getElementById('reportOut').textContent); };
+
+  if (getToken()) { window.refreshStatus(); window.loadLogs(); }
+  else { window.renderColoredLog(document.getElementById('logOut'), '00:00:00 [INFO] 连接本机守护进程后自动读取最近 80 行脱敏日志。'); }
+})();
+</script>
+</body>
+</html>

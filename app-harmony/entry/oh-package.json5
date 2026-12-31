@@ -1,0 +1,9 @@
+{
+  "name": "entry",
+  "version": "1.0.0",
+  "description": "OHOS AI Kit entry module",
+  "main": "",
+  "author": "ohosaikit",
+  "license": "MIT",
+  "dependencies": {}
+}
